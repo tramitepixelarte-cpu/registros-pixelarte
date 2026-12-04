@@ -216,6 +216,17 @@ select.in{appearance:none;-webkit-appearance:none;padding-right:42px;background-
 .cita .cacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .cita .cacts .tool{min-height:38px;font-size:13.5px;padding:0 10px}
 .tool.cprim{background:#0d9488;border-color:#0d9488;color:#fff}
+/* Grupos */
+.grupocard .ci{background:#efe9ff;color:#5b3fd6}
+.glista{display:grid;gap:10px}
+.gcard,.grupobar{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:var(--card);border-radius:16px;padding:12px;color:var(--ink);box-shadow:0 1px 0 var(--line),0 8px 20px -16px rgba(40,20,90,.45)}
+.gg{flex:none;min-width:52px;height:52px;padding:0 6px;border-radius:14px;display:grid;place-items:center;background:#efe9ff;color:#4b2bd0;font-weight:800;font-size:18px}
+.gx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.gx b{font-size:15.5px}.gx small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+.gchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.gchip{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--t);color:var(--c)}
+.gn{flex:none;text-align:center;color:var(--muted)}.gn b{display:block;font-size:20px;color:var(--ink)}.gn small{font-size:11.5px}
+.ghead{display:flex;align-items:center;gap:14px}.ghead .gg{min-width:64px;height:64px;font-size:22px}.ghead h1{margin:0;font-size:22px;line-height:1.2}.ghead small{color:var(--muted)}
+.grupobar{margin:0 0 14px;background:#f6f3ff;box-shadow:inset 0 0 0 1.5px #d9cffb}.grupobar .gg{min-width:44px;height:44px;font-size:15px}
 .tool.cbad{color:var(--bad)}
 .errmini{color:var(--bad);font-size:14px;min-height:18px;margin:0 0 8px}
 .seg button em{font-style:normal;opacity:.7;font-size:12px}
@@ -367,7 +378,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 // Cada campo: k = nombre de la columna en la hoja; tipo = texto | telefono | area | lista | opciones | fotos | documento | adjuntos | galeria | nota
 const CAMPOS = {
   nombre:        {k:'Nombre completo', tipo:'texto', ph:'Nombre(s) y apellidos', cap:'words', guardar:true},
-  grado:         {k:'Grado y grupo', tipo:'texto', ph:'Ej. 7B', mayus:true, guardar:true},
+  grado:         {k:'Grado y grupo', tipo:'texto', ph:'Ej. 7B', mayus:true, guardar:true, hint:'Número y letra, por ejemplo 7B.'},
   telefono:      {k:'Teléfono', label:'Número de teléfono', tipo:'telefono', guardar:true},
   escuela:       {k:'Escuela', tipo:'lista', lista:'Escuelas', ph:'Escribe o elige tu escuela', guardar:true},
   carrera:       {k:'Carrera', tipo:'lista', lista:'Carreras', ph:'Escribe o elige tu carrera', guardar:true},
@@ -466,6 +477,7 @@ const I = {
   trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/>',
   upload:'<path d="M12 16V5M7 9.5l5-5 5 5M5 20h14"/>', plus:'<path d="M12 5v14M5 12h14"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  users:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M15.5 5.3a3.5 3.5 0 0 1 0 6.4M18 14.4c1.9.8 3.1 2.6 3.5 5.1"/>',
   file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
   image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/>',
   chat:'<path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/>',
@@ -1006,7 +1018,10 @@ function goBack(){
     else if (EN_APK && S.via) { S.modo = 'admin'; S.vista = 'lista'; }
   } else {
     if (S.vista === 'cita' || S.vista === 'citaLista') { S.vista = 'citas'; S.val = {}; }
-    else if (['detalle','qr','ajustes','citas'].includes(S.vista)) S.vista = 'lista';
+    else if (S.vista === 'detalle' && S.desde === 'grupo' && grupoPorClave(S.grupoSel)) { S.vista = 'grupo'; S.desde = null; }
+    else if (S.vista === 'detalle' && S.desde === 'citas') { S.vista = 'citas'; S.desde = null; }
+    else if (S.vista === 'grupo') S.vista = 'grupos';
+    else if (['detalle','qr','ajustes','citas','grupos'].includes(S.vista)) S.vista = 'lista';
     else if (!EN_APK) { salirPanel(); return; }
   }
   render(true); window.scrollTo(0, 0);
@@ -1039,7 +1054,7 @@ function render(anim){
     v.style.setProperty('--tint', t ? t.t : '#eeeafd');
     let h = '';
     if (S.modo === 'cliente') h = S.vista === 'form' && t ? vForm() : (S.vista === 'listo' && S.last ? vListo() : (S.vista === 'cita' ? vCita() : (S.vista === 'citaLista' ? vCitaLista() : vInicio())));
-    else h = ({login:vLogin, lista:vLista, detalle:vDetalle, qr:vQR, ajustes:vAjustes, citas:vCitas, cita:vCita, citaLista:vCitaLista}[S.vista] || vLista)();
+    else h = ({login:vLogin, lista:vLista, detalle:vDetalle, qr:vQR, ajustes:vAjustes, citas:vCitas, cita:vCita, citaLista:vCitaLista, grupos:vGrupos, grupo:vGrupo}[S.vista] || vLista)();
     v.innerHTML = h;
     if (S.modo === 'cliente' && S.vista === 'form' && t) { despuesDeForm(); guardarBorrador(false); }
     if (S.modo === 'admin' && S.vista === 'lista') renderList();
@@ -1105,6 +1120,7 @@ function valorFinal(id){
   if (d.tipo === 'fecha') return normFecha(v);
   if (d.tipo === 'hora') return normHora(v);
   if (d.tipo === 'telefono') return String(v || '').replace(/\D/g, '');
+  if (d.k === 'Grado y grupo') return normGrupo(v);
   if (d.mayus) return clean(v).toUpperCase();
   return d.tipo === 'area' ? String(v || '').trim() : clean(v);
 }
@@ -1462,13 +1478,15 @@ function procesar(raw){
       const row = tb.filas[i], v = {};
       head.forEach((h, j) => { if (h) v[h] = String(row[j] == null ? '' : row[j]); });
       if (!Object.keys(v).some(k => v[k])) continue;
-      const otros = head.filter(h => h && !FIJAS.includes(h));
+      const otros = head.filter(h => h && !FIJAS.includes(h) && h !== 'Grupo' && h !== 'Carpeta del grupo');
       const r = {hoja:tb.nombre, fila:i + 1, v, head:otros, id:v.ID || '', folio:v.Folio || '', fecha:v.Fecha || '',
         estado: ESTADOS.includes(v.Estado) ? v.Estado : 'Pendiente',
         nombre: v['Nombre completo'] || otros.map(h => v[h]).find(Boolean) || '(sin nombre)',
         archivos: String(v.Archivos || '').split(/\s+/).filter(u => /^https:\/\//.test(u))};
       // Texto para buscar, sin acentos ni mayúsculas (se calcula una vez, no en cada letra que escribes)
-      r.busca = norm(r.folio + ' #' + r.folio + ' ' + estilo(tb.nombre).nombre + ' ' + otros.map(h => v[h]).join(' '));
+      r.grupo = datosGrupo(tb.nombre, v.Escuela, v.Carrera, v['Grado y grupo']);
+      r.carpetaGrupo = /^https:\/\//.test(v['Carpeta del grupo'] || '') ? v['Carpeta del grupo'] : '';
+      r.busca = norm(r.folio + ' #' + r.folio + ' ' + estilo(tb.nombre).nombre + ' ' + otros.map(h => v[h]).join(' ') + (r.grupo ? ' ' + r.grupo.grado : ''));
       recs.push(r);
     }
   });
@@ -1537,7 +1555,7 @@ function vLista(){
   const avisoSrv = S.via === 'pin' && S.info.version && S.info.version < SERVIDOR_RECOMENDADO ? `<div class="warnbar">Hay un <b>Code.gs</b> nuevo (versión ${SERVIDOR_RECOMENDADO}): ${S.info.version < 5 ? 'ver fotos aquí, descargar en calidad original, borrar archivos por completo y ' : ''}${S.info.version < 6 ? 'fotos y textos que cargan mucho más rápido, ' : ''}citas de foto estudio con recordatorios. Pégalo una vez en Apps Script (ver LEEME). Todo lo demás sigue funcionando.</div>` : '';
   return `${S.error ? `<div class="errbar">${esc(S.error)}</div>` : ''}${avisoPin}${avisoSrv}
     <div class="ptitle"><h1>Registros</h1><div class="sp"></div><button class="tool sm" data-act="qr">${ico('qr',18)}Mi QR</button></div>
-    ${tarjetaCitas()}
+    ${tarjetaCitas()}${tarjetaGrupos()}
     ${S.recs.length ? `<p class="small" style="margin:-6px 2px 12px">${S.recs.length} registros · ${pend} pendientes</p>` : ''}
     <div class="chips"><button class="chip ${S.f.t === 'todos' ? 'on' : ''}" data-act="ft" data-v="todos">Todos <em>${n('todos')}</em></button>
       ${hojasPanel().map(h => { const t = estilo(h); return `<button class="chip ${S.f.t === h ? 'on' : ''}" data-act="ft" data-v="${esc(h)}" style="--c:${t.c}"><span class="dot"></span>${esc(t.nombre)} <em>${n(h)}</em></button>`; }).join('')}</div>
@@ -1585,10 +1603,13 @@ function vDetalle(){
   const t = estilo(r.hoja), tel = String(r.v['Teléfono'] || '').replace(/\D/g, '');
   const filas = r.head.map(h => [h, r.v[h]]).filter(x => x[1]);
   const files = archivosHTML(r);
-  return `<button class="tool sm noprint" style="display:inline-flex;margin-bottom:12px" data-act="atras">${ico('back',18)}Registros</button>
+  const volver = S.desde === 'grupo' ? 'Grupo' : (S.desde === 'citas' ? 'Citas' : 'Registros');
+  const g = r.grupo ? grupoPorClave(r.grupo.clave) : null;
+  return `<button class="tool sm noprint" style="display:inline-flex;margin-bottom:12px" data-act="atras">${ico('back',18)}${volver}</button>
     <div class="dhead" style="--c:${t.c};--t:${t.t}"><span class="ri">${ico(t.icono, 26)}</span><div><h1>${esc(r.nombre)}</h1><small>#${esc(r.folio)} · ${esc(t.nombre)} · ${esc(r.fecha)}</small></div></div>
     <div class="estados">${ESTADOS.map(k => `<button class="${k.toLowerCase()} ${r.estado === k ? 'on' : ''}" data-act="estado" data-v="${k}">${k}</button>`).join('')}</div>
-    <section class="card"><dl class="rv">${filas.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl></section>
+    <section class="card"><dl class="rv">${filas.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1] === r.v['Grado y grupo'] && r.grupo ? r.grupo.grado : x[1])}</dd></div>`).join('')}</dl></section>
+    ${g && S.desde !== 'grupo' ? `<button class="grupobar" data-act="ver-grupo" data-k="${esc(g.clave)}"><span class="gg">${esc(g.grado)}</span><span class="gx"><b>Su grupo: ${esc(g.carrera)} ${esc(g.grado)}</b><small>${esc(g.escuela)} · ${g.personas === 1 ? '1 alumno' : g.personas + ' alumnos'}</small></span>${ico('next',20)}</button>` : ''}
     ${files}
     ${tel ? `<div class="sub">Contacto</div><div class="tools"><button class="tool" data-act="abrir-url" data-u="https://wa.me/52${esc(tel)}">${ico('chat',18)}WhatsApp</button><button class="tool" data-act="tel" data-tel="${esc(tel)}">${ico('phone',18)}Llamar</button></div>` : ''}
     <button class="btn ghost block" style="color:var(--bad);margin-top:8px" data-act="eliminar">${ico('trash',20)}Eliminar registro</button>`;
@@ -1630,6 +1651,7 @@ function vAjustes(){
     <section class="card"><h2>Listas</h2>${Object.keys(listas).map((k, i) => `<div class="f"><label for="aL${i}">${esc(k)} (una por renglón)</label><textarea class="in" id="aL${i}" data-lista-nombre="${esc(k)}" style="min-height:170px">${esc(listas[k].join('\n'))}</textarea></div>`).join('')}
       <div class="hint" style="margin:-6px 0 14px">Si un cliente no encuentra su escuela o carrera, la puede escribir tal cual.</div></section>
     <button class="btn primary block" data-act="guardar-ajustes" style="margin-bottom:16px;background:var(--brand)">${ico('check',20)}Guardar ajustes</button>
+    ${ordenarHTML()}
     ${limpiezaHTML()}
     <p class="small" style="text-align:center">Versión ${esc(VERSION)} (${esc(ORIGEN)})${S.info.version ? ' · servidor v' + esc(S.info.version) : ''}</p>`;
 }
@@ -1680,7 +1702,7 @@ function restaurarPantalla(){
   if (p.vista === 'detalle' && p.cur) {
     const r = S.recs.find(x => x.hoja === p.cur.hoja && (p.cur.id ? x.id === p.cur.id : x.folio === p.cur.folio));
     if (r) { S.cur = r; S.vista = 'detalle'; push(); }
-  } else if (p.vista === 'qr' || p.vista === 'ajustes' || p.vista === 'citas') { S.vista = p.vista; push(); }
+  } else if (p.vista === 'qr' || p.vista === 'ajustes' || p.vista === 'citas' || p.vista === 'grupos') { S.vista = p.vista; push(); }
   render(); requestAnimationFrame(() => window.scrollTo(0, p.y || 0));
 }
 window.addEventListener('scroll', () => { clearTimeout(pantallaT); pantallaT = setTimeout(guardarPantalla, 400); }, {passive:true});
@@ -1777,6 +1799,169 @@ async function borrarPorEstado(estado){
   }
   recargarDespues();
   if (S.vista === 'ajustes') render();
+}
+
+/* ---------------- Grupos: alumnos de la misma escuela, carrera y grupo ----------------
+   El grupo se escribe igual para todos ("7b", "séptimo B", "7-B", "7°B" → "7B"). En el panel cada grupo junta a sus
+   alumnos (de todos los trámites menos Externos); en Drive cada grupo tiene su carpeta con las fotos y archivos. */
+const TRAMITES_SIN_GRUPO = ['externos'];
+const ORDINALES = [['PRIMERO|PRIMER|PRIMERA', 1], ['SEGUNDO|SEGUNDA', 2], ['TERCERO|TERCER|TERCERA', 3], ['CUARTO|CUARTA', 4], ['QUINTO|QUINTA', 5],
+  ['SEXTO|SEXTA', 6], ['SEPTIMO|SETIMO|SEPTIMA', 7], ['OCTAVO|OCTAVA', 8], ['NOVENO|NOVENA', 9], ['DECIMO|DECIMA', 10],
+  ['ONCEAVO|UNDECIMO|DECIMOPRIMERO', 11], ['DOCEAVO|DUODECIMO|DECIMOSEGUNDO', 12]];
+const ROMANOS = {I:1, II:2, III:3, IV:4, V:5, VI:6, VII:7, VIII:8, IX:9, X:10, XI:11, XII:12};
+const sinAcentos = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '');
+function normGrupo(v){
+  const orig = String(v == null ? '' : v).trim().replace(/\s+/g, ' ');
+  let s = sinAcentos(orig).toUpperCase();
+  if (!s) return '';
+  ORDINALES.forEach(([p, n]) => { s = s.replace(new RegExp('\\b(' + p + ')\\b', 'g'), ' ' + n + ' '); });
+  s = s.replace(/(\d+)\s*(?:ERA|ERO|ER|RA|RO|DA|DO|TA|TO|MA|MO|VA|VO|NA|NO)(?=[^A-Z]|$)/g, '$1 ');
+  s = s.replace(/\b(SEMESTRE|SEMESTRES|SEM|CUATRIMESTRE|CUATRI|TRIMESTRE|GRADO|GRUPO|GPO|GRP|SALON|SECCION|SECC|SEC|DE|DEL|NUM|NUMERO)\b/g, ' ');
+  const rom = /^\s*(XII|XI|IX|X|VIII|VII|VI|IV|V|III|II|I)\s*[-.°º ]\s*([A-Z])\s*$/.exec(s);
+  if (rom) return ROMANOS[rom[1]] + rom[2];
+  const c = s.replace(/[^A-Z0-9]/g, '');
+  let m = /^0*(\d{1,2})([A-Z]{0,2})$/.exec(c);
+  if (m) return m[1] + m[2];
+  m = /^([A-Z]{1,2})0*(\d{1,2})$/.exec(c);
+  if (m) return m[2] + m[1];
+  return orig.toUpperCase();
+}
+function claveTexto(v, carrera){
+  let s = sinAcentos(v).toLowerCase().replace(/\([^)]*\)/g, ' ');
+  if (carrera) s = s.replace(/^\s*(licenciatura|lic\.?|carrera)\s+(en|de)\s+/, '');
+  return s.replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function datosGrupo(hoja, escuela, carrera, grado){
+  if (TRAMITES_SIN_GRUPO.includes(String(hoja || '').toLowerCase())) return null;
+  escuela = clean(escuela); carrera = clean(carrera);
+  const g = normGrupo(grado);
+  if (!escuela || !carrera || !g) return null;
+  return {clave:claveTexto(escuela) + '|' + claveTexto(carrera, true) + '|' + g, grado:g, escuela, carrera, nombre:`${escuela} · ${carrera} · ${g}`};
+}
+// Junta los registros por grupo (se calcula con lo que ya está cargado; incluye los registros de antes)
+function gruposDe(recs){
+  const m = new Map();
+  recs.forEach(r => {
+    if (!r.grupo) return;
+    let g = m.get(r.grupo.clave);
+    if (!g) { g = Object.assign({}, r.grupo, {recs:[], carpeta:'', ultimo:0}); m.set(r.grupo.clave, g); }
+    g.recs.push(r);
+    if (!g.carpeta && r.carpetaGrupo) g.carpeta = r.carpetaGrupo;
+    g.ultimo = Math.max(g.ultimo, Number(r.folio) || 0);
+  });
+  m.forEach(g => {
+    // el nombre que se muestra es el del primer alumno que llegó (folio más bajo)
+    const primero = g.recs.slice().sort((a, b) => (Number(a.folio) || 0) - (Number(b.folio) || 0))[0];
+    if (primero && primero.grupo) Object.assign(g, {escuela:primero.grupo.escuela, carrera:primero.grupo.carrera, nombre:primero.grupo.nombre});
+    g.personas = new Set(g.recs.map(r => norm(r.nombre))).size;
+  });
+  return [...m.values()].sort((a, b) => b.ultimo - a.ultimo);
+}
+let gruposCache = null, gruposDeRecs = null;
+function grupos(){ if (gruposDeRecs !== S.recs) { gruposCache = gruposDe(S.recs); gruposDeRecs = S.recs; } return gruposCache; }
+const grupoPorClave = k => grupos().find(g => g.clave === k);
+function tarjetaGrupos(){
+  const gs = grupos(); if (!gs.length) return '';
+  return `<button class="citacard grupocard" data-act="ver-grupos"><span class="ci">${ico('users', 22)}</span><span class="cx"><b>Grupos</b><small>${gs.length === 1 ? '1 grupo' : gs.length + ' grupos'} · el más reciente: ${esc(gs[0].carrera)} ${esc(gs[0].grado)}</small></span>${ico('next', 20)}</button>`;
+}
+function resumenTramites(g){
+  const c = {}; g.recs.forEach(r => { c[r.hoja] = (c[r.hoja] || 0) + 1; });
+  return Object.keys(c).map(h => { const t = estilo(h); return `<span class="gchip" style="--c:${t.c};--t:${t.t}">${esc(t.nombre)} ${c[h]}</span>`; }).join('');
+}
+function vGrupos(){
+  const q = norm(S.qg || ''), gs = grupos().filter(g => !q || norm(g.nombre).includes(q));
+  return `<button class="tool sm" style="display:inline-flex;margin-bottom:12px" data-act="atras">${ico('back',18)}Registros</button>
+    <div class="ptitle"><h1>Grupos</h1></div>
+    <p class="small" style="margin:-6px 2px 12px">Alumnos de la misma escuela, carrera y grupo. Cada grupo tiene su carpeta en Drive.</p>
+    <div class="search">${ico('search', 20)}<input class="in" id="qg" type="search" placeholder="Buscar escuela, carrera o grupo" value="${esc(S.qg || '')}" autocomplete="off"></div>
+    <div class="glista" id="glista">${gruposHTML(gs)}</div>`;
+}
+function gruposHTML(gs){
+  return gs.length ? gs.map(g => `<button class="gcard" data-act="ver-grupo" data-k="${esc(g.clave)}"><span class="gg">${esc(g.grado)}</span>
+      <span class="gx"><b>${esc(g.carrera)}</b><small>${esc(g.escuela)}</small><span class="gchips">${resumenTramites(g)}</span></span>
+      <span class="gn"><b>${g.personas}</b><small>${g.personas === 1 ? 'alumno' : 'alumnos'}</small></span></button>`).join('')
+    : `<div class="empty">${S.qg ? 'No hay grupos con esa búsqueda.' : 'Todavía no hay grupos. Se forman solos cuando los alumnos llenan escuela, carrera y grupo.'}</div>`;
+}
+function vGrupo(){
+  const g = grupoPorClave(S.grupoSel); if (!g) return vGrupos();
+  const recs = g.recs.slice().sort((a, b) => norm(a.nombre).localeCompare(norm(b.nombre)) || (Number(a.folio) || 0) - (Number(b.folio) || 0));
+  const archivos = recs.reduce((n, r) => n + r.archivos.length, 0);
+  return `<button class="tool sm" style="display:inline-flex;margin-bottom:12px" data-act="atras">${ico('back',18)}Grupos</button>
+    <div class="ghead"><span class="gg">${esc(g.grado)}</span><div><h1>${esc(g.carrera)}</h1><small>${esc(g.escuela)}</small></div></div>
+    <p class="small" style="margin:8px 2px 12px">${g.personas === 1 ? '1 alumno' : g.personas + ' alumnos'} · ${recs.length === 1 ? '1 registro' : recs.length + ' registros'}${archivos ? ` · ${archivos} ${archivos === 1 ? 'archivo' : 'archivos'}` : ''}</p>
+    <div class="tools">
+      ${g.carpeta ? `<button class="tool" data-act="abrir-url" data-u="${esc(g.carpeta)}">${ico('ext',18)}Carpeta en Drive</button>` : ''}
+      ${archivos ? `<button class="tool" data-act="bajar-grupo">${ico('download',18)}Descargar todo (.zip)</button>` : ''}
+      <button class="tool" data-act="copiar-lista">${ico('file',18)}Copiar lista</button>
+    </div>
+    <div class="list">${recs.map(r => { const t = estilo(r.hoja); const foto = r.v['Número de foto'] || r.v['Número de texto'] || '';
+      return `<button class="row" data-act="abrir-de-grupo" data-i="${r.idx}" style="--c:${t.c};--t:${t.t}"><span class="ri">${ico(t.icono, 22)}</span>
+        <span class="rm2"><b>${esc(r.nombre)}</b><small>${esc(t.nombre)}${foto ? ' · Foto ' + esc(foto) : ''} · #${esc(r.folio)}</small></span><span class="pill e-${r.estado.toLowerCase()}">${esc(r.estado)}</span></button>`; }).join('')}</div>`;
+}
+function textoListaGrupo(g){
+  const recs = g.recs.slice().sort((a, b) => norm(a.nombre).localeCompare(norm(b.nombre)));
+  return [g.nombre, ''].concat(recs.map((r, i) => `${i + 1}. ${r.nombre} — ${estilo(r.hoja).nombre}${r.v['Número de foto'] ? ', foto ' + r.v['Número de foto'] : ''} (#${r.folio}, ${r.estado})`)).join('\n');
+}
+async function copiarLista(){
+  const g = grupoPorClave(S.grupoSel); if (!g) return;
+  const t = textoListaGrupo(g);
+  try { await navigator.clipboard.writeText(t); toast('Lista copiada. Pégala donde quieras.'); }
+  catch(e) {
+    const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;top:-100px;opacity:0'; document.body.appendChild(a); a.select();
+    try { document.execCommand('copy'); toast('Lista copiada. Pégala donde quieras.'); } catch(x) { toast('No se pudo copiar.'); }
+    a.remove();
+  }
+}
+// Un solo .zip con los archivos de todo el grupo, en carpetas por trámite (calidad original)
+async function descargarGrupo(){
+  const g = grupoPorClave(S.grupoSel); if (!g) return;
+  if (bajando) { toast('Espera a que termine la descarga.'); return; }
+  const lista = [];
+  g.recs.forEach(r => r.archivos.forEach((u, k) => { const id = idDeUrl(u); if (id) lista.push({id, r, k}); }));
+  if (!lista.length) return;
+  bajando = true;
+  try {
+    const archivos = [], usados = {};
+    for (let i = 0; i < lista.length; i++) {
+      const x = lista[i], msg = `Descargando ${i + 1} de ${lista.length}…`;
+      dl(msg, i / lista.length);
+      const f = await bajarArchivo(x.id, (a, b) => dl(msg, (i + a / b) / lista.length));
+      const carpeta = fileSafe(estilo(x.r.hoja).nombre) || 'Archivos';
+      let n = carpeta + '/' + (fileSafe(f.nombre) || `${fileSafe(x.r.nombre) || 'archivo'} ${x.k + 1}`);
+      while (usados[n.toLowerCase()]) n = n.replace(/(\.\w+)?$/, m => ` (${i + 1})` + (m || ''));
+      usados[n.toLowerCase()] = 1;
+      archivos.push({nombre:n, bytes:f.bytes});
+    }
+    dl('Armando el .zip…', 1); await sleep(30);
+    await guardarBytes(`${fileSafe(g.carrera + ' ' + g.grado + ' - ' + g.escuela).slice(0, 120) || 'Grupo'}.zip`, 'application/zip', zipSinComprimir(archivos), false);
+  } catch(e) { toast('No se pudo descargar: ' + (e.message || e), 7000); }
+  finally { bajando = false; dl(null); }
+}
+// Ajustes: registros de antes que todavía no tienen carpeta de grupo
+function sinCarpetaDeGrupo(){ return S.recs.filter(r => r.grupo && !r.v.Grupo).length; }
+function ordenarHTML(){
+  const n = sinCarpetaDeGrupo();
+  if (!n || (S.via === 'pin' && (S.info.version || 0) < 8)) return '';
+  return `<section class="card"><h2>Grupos</h2><p class="small" style="margin-top:-4px">${n === 1 ? 'Hay 1 registro de antes' : `Hay ${n} registros de antes`} sin carpeta de grupo. Se les pone su grupo y sus archivos se pasan a la carpeta del grupo en Drive.</p>
+    <button class="btn ghost block" data-act="ordenar-grupos" style="margin-bottom:14px">${ico('users',20)}Ordenar en carpetas de grupo</button></section>`;
+}
+async function ordenarGrupos(){
+  if (!SCRIPT_OK) { toast('Falta el link del servidor en config.js.'); return; }
+  const cred = S.via === 'pin' ? {pin:S.pin} : {clave:String(ajusteAdm('clave de avisos') || '')};
+  if (!cred.pin && cred.clave.length < 20) { toast('Abre la app una vez con el PIN o espera unos segundos e inténtalo otra vez.', 5000); return; }
+  modalProgreso('Ordenando en carpetas de grupo…');
+  let total = 0;
+  try {
+    for (let vuelta = 0; vuelta < 30; vuelta++) {
+      const r = await srvPost('agrupar', cred);
+      total += r.hechos || 0;
+      progreso(total, total + (r.faltan || 0), `Listo: ${total} ${total === 1 ? 'registro' : 'registros'}${r.faltan ? ` · faltan ${r.faltan}` : ''}…`);
+      if (!r.faltan) break;
+    }
+    cerrarProgreso(); toast(`${total} ${total === 1 ? 'registro quedó' : 'registros quedaron'} en su carpeta de grupo.`, 5000);
+  } catch(e) { cerrarProgreso(); toast('No se pudo terminar: ' + (e.message || e), 7000); }
+  try { await cargar(true); } catch(e) {}
+  if (S.vista === 'ajustes') { const y = window.scrollY; render(); window.scrollTo(0, y); }
 }
 
 /* ---------------- Citas de Foto estudio ----------------
@@ -2046,7 +2231,7 @@ async function eliminarCita(c){
 function verRegistroDeCita(c){
   const r = S.recs.find(x => x.hoja === 'Foto estudio' && String(x.folio) === String(c.folio));
   if (!r) { toast('Todavía no aparece ese registro. Toca Actualizar.'); return; }
-  S.cur = r; ir('admin', 'detalle');
+  S.cur = r; S.desde = 'citas'; ir('admin', 'detalle');
 }
 
 // ---- Con Google: las citas se escriben directo en la pestaña "Citas" ----
@@ -2940,7 +3125,13 @@ document.addEventListener('click', async e => {
     case 'atras': atras(); break;
     case 'ft': S.f.t = el.dataset.v; $$('.chip').forEach(c => c.classList.toggle('on', c === el)); renderList(); break;
     case 'fe': S.f.e = el.dataset.v; $$('.seg button').forEach(c => c.classList.toggle('on', c === el)); renderList(); break;
-    case 'abrir': { const r = S.recs[+el.dataset.i]; if (!r) { renderList(); break; } S.cur = r; ir('admin', 'detalle'); break; }
+    case 'abrir': { const r = S.recs[+el.dataset.i]; if (!r) { renderList(); break; } S.cur = r; S.desde = null; ir('admin', 'detalle'); break; }
+    case 'abrir-de-grupo': { const r = S.recs[+el.dataset.i]; if (!r) break; S.cur = r; S.desde = 'grupo'; ir('admin', 'detalle'); break; }
+    case 'ver-grupos': S.qg = ''; ir('admin', 'grupos'); break;
+    case 'ver-grupo': S.grupoSel = el.dataset.k; ir('admin', 'grupo'); break;
+    case 'bajar-grupo': descargarGrupo(); break;
+    case 'copiar-lista': copiarLista(); break;
+    case 'ordenar-grupos': if (await confirmar('Ordenar en carpetas de grupo', 'A los registros de antes se les pone su grupo y sus archivos se pasan a la carpeta del grupo en Drive. Puede tardar unos minutos.', 'Ordenar')) ordenarGrupos(); break;
     case 'abrir-url': abrir(safeUrl(el.dataset.u)); break;
     case 'tel': abrir('tel:' + el.dataset.tel); break;
     case 'exportar': exportar(); break;
@@ -3016,6 +3207,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   // La búsqueda espera a que dejes de teclear un instante (se siente más fluida con muchos registros)
   if (t.id === 'q') { S.f.q = t.value; clearTimeout(buscaT); buscaT = setTimeout(() => renderList(), 110); return; }
+  if (t.id === 'qg') { S.qg = t.value; const q = norm(t.value), l = $('#glista'); if (l) l.innerHTML = gruposHTML(grupos().filter(g => !q || norm(g.nombre).includes(q))); return; }
   if (t.id === 'citaTel' || t.id === 'pinCita' || t.id === 'sesFoto') { const v = t.id === 'sesFoto' ? t.value : t.value.replace(/\D/g, '').slice(0, t.id === 'pinCita' ? 8 : 10); if (v !== t.value) t.value = v; if (t.id === 'citaTel') S.citaTel = v; return; }
   const id = t.dataset && t.dataset.bind; if (!id || t.type === 'radio') return;
   let v = t.value;
@@ -3034,6 +3226,7 @@ document.addEventListener('change', e => {
   else S.val[id] = t.value;
   if (d && d.tipo === 'lista') { t.value = canonico(d.lista, t.value); S.val[id] = t.value; }
   if (d && d.mayus) { t.value = clean(t.value).toUpperCase(); S.val[id] = t.value; }
+  if (d && d.k === 'Grado y grupo') { t.value = normGrupo(t.value); S.val[id] = t.value; }   // "séptimo B", "7-B", "7°B" → "7B"
   const f = t.closest('.f'); if (f) f.classList.remove('err');
   actualizarVisibles();
   guardarBorrador(false);
