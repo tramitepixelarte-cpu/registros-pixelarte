@@ -1964,15 +1964,17 @@ async function ordenarGrupos(){
   const cred = S.via === 'pin' ? {pin:S.pin} : {clave:String(ajusteAdm('clave de avisos') || '')};
   if (!cred.pin && cred.clave.length < 20) { toast('Abre la app una vez con el PIN o espera unos segundos e inténtalo otra vez.', 5000); return; }
   modalProgreso('Ordenando en carpetas de grupo…');
-  let total = 0;
+  let total = 0, fallas = 0, aviso = '';
   try {
     for (let vuelta = 0; vuelta < 30; vuelta++) {
       const r = await srvPost('agrupar', cred);
       total += r.hechos || 0;
+      if (r.fallas) { fallas = r.fallas; aviso = r.aviso || ''; }
       progreso(total, total + (r.faltan || 0), `Listo: ${total} ${total === 1 ? 'registro' : 'registros'}${r.faltan ? ` · faltan ${r.faltan}` : ''}…`);
       if (!r.faltan) break;
     }
-    cerrarProgreso(); toast(`${total} ${total === 1 ? 'registro quedó' : 'registros quedaron'} en su carpeta de grupo.`, 5000);
+    cerrarProgreso();
+    toast(`${total} ${total === 1 ? 'registro quedó' : 'registros quedaron'} en su carpeta de grupo.` + (fallas ? ` ${fallas === 1 ? '1 no se pudo' : fallas + ' no se pudieron'} acomodar: ${aviso}` : ''), fallas ? 9000 : 5000);
   } catch(e) { cerrarProgreso(); toast('No se pudo terminar: ' + (e.message || e), 7000); }
   try { await cargar(true); } catch(e) {}
   if (['ajustes', 'grupos', 'grupo'].includes(S.vista)) { const y = window.scrollY; render(); window.scrollTo(0, y); }
