@@ -1,7 +1,0 @@
-Sube estos 2 archivos a tu repositorio de GitHub (registros-pixelarte), junto a index.html:
-  - pixel-arte.apk
-  - version-app.json
-
-Unos minutos después, la app de tu equipo avisa "Hay una versión nueva de la app" y se actualiza con un toque.
-Genera siempre el APK en esta misma computadora (si no, el celular no deja actualizar),
-con Build → Generate App Bundles or APKs → Generate APKs (no con el botón Run).
