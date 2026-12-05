@@ -1688,7 +1688,7 @@ function terminar(){
 async function cargarConfig(){
   try { const c = JSON.parse(LS.get('config') || 'null'); if (c) aplicarConfig(c, false); } catch(e){}
   if (!SCRIPT_OK) return;
-  try { const j = await srvGet({accion:'config'}); aplicarConfig(j, true); LS.set('config', JSON.stringify({ajustes:j.ajustes, listas:j.listas, textos:j.textos, version:j.version})); }
+  try { const j = await srvGet({accion:'config'}); aplicarConfig(j, true); LS.set('config', JSON.stringify({ajustes:j.ajustes, listas:j.listas, textos:j.textos, version:j.version})); setTimeout(() => { try { revisarHojaGrupos(); } catch(e){} }, 0); }
   catch(e){ CFG.error = e.message; }
 }
 function aplicarConfig(j, fresco){
@@ -2251,7 +2251,7 @@ function vAjustes(){
       <button class="btn primary block" data-act="guardar-ajustes">${ico('check', 20)}Guardar ajustes</button>
       ${ordenarHTML()}
       ${limpiezaHTML()}
-      <p class="ver">Versión ${esc(VERSION)} (${esc(ORIGEN)})${S.info.version ? ' · servidor v' + esc(S.info.version) : ''}</p>
+      <p class="ver">Versión ${esc(VERSION)} (${esc(ORIGEN)})${verSrv() ? ' · servidor v' + esc(verSrv()) : ''}</p>
     </div>`;
 }
 
@@ -2278,6 +2278,7 @@ async function leerDatosCache(via){ try { const x = await idbGet(claveDatos(via)
 function borrarDatosCache(){ idbDel('datos:pin').catch(() => {}); idbDel('datos:google').catch(() => {}); }
 function aplicarDatos(j, fresco){
   procesar(j);
+  S.datosFrescos = !!fresco;   // la pestaña "Grupos" solo se compara con datos recién leídos (no con los guardados en el celular)
   if (S.via === 'pin') S.info = Object.assign({}, S.info, {libro:j.libro || S.info.libro, carpeta:j.carpeta || S.info.carpeta, version:j.version || S.info.version, drive:('drive' in j) ? !!j.drive : S.info.drive});
   if (j.cambios) S.cambios = j.cambios;
   S.yaCargo = true;
@@ -2481,7 +2482,7 @@ function aliasDe(k){ return (S.alias && S.alias.get(k)) || ''; }
 // coincide o es la pestaña de antes, se le pide al servidor que la rehaga (en silencio, como máximo cada 10 minutos).
 let hojaGruposPedida = 0;
 function revisarHojaGrupos(){
-  if (S.modo !== 'admin' || !S.via || !SCRIPT_OK || verSrv() < 13 || Date.now() - hojaGruposPedida < 600000) return;
+  if (S.modo !== 'admin' || !S.via || !S.datosFrescos || !SCRIPT_OK || verSrv() < 13 || Date.now() - hojaGruposPedida < 600000) return;
   const vals = S.hojaGrupos || [], gs = grupos(), head = (vals[0] || []).map(h => String(h).trim());
   const ck = head.indexOf('Clave'), cg = head.indexOf('Grupo'), cuentas = ['Registros', 'Pendientes', 'Listos', 'Entregados'].map(h => head.indexOf(h));
   const filas = vals.slice(1).filter(f => ck >= 0 && String(f[ck] || '').trim());
@@ -2638,6 +2639,7 @@ function vGrupos(){
     </section>
     <div class="sheet">
       ${n && puedeOrdenar() ? `<div class="warnbar" style="margin:0 0 14px">${textoAcomodar(n)}<button class="btn ghost block" data-act="ordenar-grupos" style="margin-top:10px">${ico('users', 20)}Acomodar ahora</button></div>` : ''}
+      ${verSrv() && verSrv() < 13 ? `<div class="warnbar" id="avisoHojaGrupos" style="margin:0 0 14px">La pestaña <b>Grupos</b> de tu hoja todavía es la de antes (solo los grupos con nombre propio). Se llena con todos tus grupos y sus números cuando pegues el <b>Code.gs</b> nuevo en Apps Script y publiques una <b>Nueva versión</b> (servidor v13; ahora tienes v${esc(verSrv())}). Ver LEEME.</div>` : ''}
       <p class="cnt" id="gcnt">${cuentaGrupos(gs)}</p>
       <div class="glista" id="glista">${gruposHTML(gs)}</div>
     </div>`;
@@ -2711,7 +2713,7 @@ async function descargarGrupo(){
   finally { bajando = false; dl(null); }
 }
 // Ajustes: registros de antes que todavía no tienen carpeta de grupo
-const verSrv = () => CFG.version || S.info.version || 0;
+const verSrv = () => Math.max(Number(CFG.version) || 0, Number(S.info && S.info.version) || 0);
 // Registros que falta acomodar: los de antes (sin grupo) y, con el servidor 9, los que quedaron con el grupo
 // escrito de otra forma (por ejemplo "9noD", que ahora se entiende como 9D)
 function porAcomodar(){
