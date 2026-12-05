@@ -611,6 +611,9 @@ body.adm .vwrap{padding-top:calc(env(safe-area-inset-top) + 40px)}
 .hojab{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:16px;padding:12px 12px 12px 14px;margin-bottom:18px}
 .hojab .hi{width:42px;height:42px;border-radius:12px;background:var(--redt);color:var(--red);display:grid;place-items:center;flex:none}
 .hojab .hx{flex:1;min-width:0}
+.hojab .hx em{display:flex;align-items:center;gap:4px;font-style:normal;font-size:13px;font-weight:700;margin-top:2px}
+.hojab .hx em.apkok{color:#15803d}
+.hojab .hx em.apknueva{color:var(--red)}
 .hojab small{display:block;color:var(--muted);font-size:12.5px}
 .hojab b{font-size:15.5px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btn.mini{min-height:36px;border-radius:999px;padding:0 16px;font-size:14px;background:var(--redt);color:var(--red);flex:none}
@@ -2061,7 +2064,11 @@ function apkInstalada(){
 }
 function baseApk(){ const u = urlPagina() || linkQR() || ''; return /^https?:\/\//.test(u) ? u.replace(/[?#].*$/, '').replace(/[^/]*$/, '') : ''; }
 // "2026.12.05.1432" → "5 dic 2026"
-function nombreVersionApk(n){ const m = /^(\d{4})\.(\d{2})\.(\d{2})/.exec(n || ''); return m ? `${+m[3]} ${MESES_C[+m[2] - 1]} ${m[1]}` : (n || ''); }
+function nombreVersionApk(n){
+  const m = /^(\d{4})\.(\d{2})\.(\d{2})(?:\.(\d{2})(\d{2}))?/.exec(n || '');
+  return m ? `${+m[3]} ${MESES_C[+m[2] - 1]} ${m[1]}${m[4] ? ', ' + horaBonita(m[4] + ':' + m[5]) : ''}` : (n || '');
+}
+let apkAlDia = false;   // ya se revisó GitHub y no hay una más nueva
 async function revisarApk(manual){
   if (!EN_APK) return;
   const base = baseApk();
@@ -2072,6 +2079,7 @@ async function revisarApk(manual){
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json(), code = Number(j.versionCode) || 0, inst = apkInstalada();
     apkNueva = code > inst.code ? {code, name:String(j.versionName || ''), fecha:String(j.fecha || ''), url:new URL(String(j.apk || 'pixel-arte.apk'), base).href.replace(/[?#].*$/, '') + '?v=' + code, sabe:inst.sabe} : null;
+    apkAlDia = !apkNueva;
   } catch(e) { if (manual) toast('No se pudo revisar si hay una versión nueva. Revisa tu internet.', 4000); return; }
   pintarAvisoApk();
   if (!apkNueva) { if (manual) toast('Ya tienes la versión más reciente de la app.'); return; }
@@ -2088,7 +2096,15 @@ function pintarAvisoApk(){
 }
 function filaApkHTML(){
   const i = apkInstalada();
-  return `<div class="hojab" id="apkajuste"><span class="hi">${ico('download', 22)}</span><div class="hx"><small>Versión de la app</small><b>${i.name ? esc(nombreVersionApk(i.name)) : 'Versión anterior'}${apkNueva ? ' · hay una nueva' : ''}</b></div><button class="btn mini" data-act="${apkNueva ? 'apk-ofrecer' : 'apk-revisar'}">${apkNueva ? 'Actualizar' : 'Buscar'}</button></div>`;
+  const estado = apkNueva ? '<em class="apknueva">Hay una versión nueva</em>' : (apkAlDia ? `<em class="apkok">${ico('check', 15)}Es la más reciente</em>` : '');
+  return `<div class="hojab" id="apkajuste"><span class="hi">${ico('download', 22)}</span><div class="hx"><small>Versión de la app</small><b>${i.name ? esc(nombreVersionApk(i.name)) : 'Versión anterior'}</b>${estado}</div><button class="btn mini" data-act="${apkNueva ? 'apk-ofrecer' : 'apk-revisar'}">${apkNueva ? 'Actualizar' : 'Buscar'}</button></div>`;
+}
+// La primera vez que se abre la versión nueva: "La app se actualizó" (una sola vez)
+function notarActualizacion(){
+  const i = apkInstalada(); if (!i.code) return;
+  const antes = Number(LS.get('apkCodigo')) || 0;
+  LS.set('apkCodigo', String(i.code));
+  if (antes && i.code > antes) setTimeout(() => toast(`La app se actualizó ✓ (versión del ${nombreVersionApk(i.name)})`, 6000), 2500);
 }
 function ofrecerApk(){
   const n = apkNueva; if (!n) return;
@@ -4680,6 +4696,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   }
   if (EN_APK) {
     setTimeout(() => revisarApk(false), Number(window.__esperaApk) || 6000);   // después de que abre el panel
+    notarActualizacion();
     const via = LS.get('via');
     if (via === 'google' && LS.get('sesion') === '1') entrarGoogle();
     else if (via === 'pin' && PIN_STORE.get('pin') && SCRIPT_OK) entrarPin(PIN_STORE.get('pin'), true);
