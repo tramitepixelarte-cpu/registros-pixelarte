@@ -720,6 +720,56 @@ body.adm .vwrap{padding-top:calc(env(safe-area-inset-top) + 40px)}
 .tacc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tacc .btn{flex:1 1 40%;min-width:140px;white-space:nowrap;padding-left:10px;padding-right:10px}
 .tacc .tdel{color:var(--bad)}
+/* Sugerencias al escribir (lista propia, no la del celular) */
+.sugs{margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 30px -16px rgba(30,20,20,.4);max-height:264px;overflow-y:auto;overscroll-behavior:contain;padding:4px;position:relative;z-index:5}
+.sug{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;color:var(--ink);font-size:15px;line-height:1.3;cursor:pointer}
+.sug+.sug{border-top:1px solid #f1eeee}
+.sug small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.sug:hover,.sug.on,.sug:active{background:#f3f1f1}
+.sugmas{font-size:12.5px;color:var(--muted);padding:8px 12px}
+[data-lista],[data-sug]{scroll-margin-top:96px}
+/* Tarjetas compactas: lo demás sale en el menú al tocarlas */
+.toma .tmain{padding:10px 12px;gap:10px;align-items:center}
+.toma .tnum{min-width:38px;height:38px;border-radius:11px;font-size:15px}
+.toma .tx{gap:1px}
+.tfecha{font-size:13px;gap:5px}
+.tal{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted)}
+.toma .tx b{font-size:14.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.toma .tx small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmasic{flex:none;color:var(--muted);opacity:.7;display:grid;place-items:center;margin-right:-2px}
+/* Menú que sube desde abajo al tocar una toma o un grupo */
+.mback.hoja{animation:moscuro .2s ease-out}
+.mback.hoja .modal{padding:16px 16px calc(6px + env(safe-area-inset-bottom));animation:msube .26s cubic-bezier(.2,.8,.25,1)}
+@keyframes msube{from{transform:translate3d(0,100%,0)}to{transform:none}}
+@keyframes moscuro{from{background-color:rgba(30,10,10,0)}}
+@media (prefers-reduced-motion:reduce){.mback.hoja,.mback.hoja .modal{animation:none}}
+.mtit{padding:2px 6px 12px;border-bottom:1px solid var(--line)}
+.mtit b{display:block;font-size:18px;font-weight:800;line-height:1.25;color:var(--ink)}
+.mtit small{display:block;font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+.mtit .mnota{font-size:12.5px;color:#9a3412}
+.mtit .gchips{margin-top:8px}
+.menu.lista{gap:0;margin:0}
+.menu.lista .mi{min-height:52px;padding:12px 6px;border-radius:0;border-bottom:1px solid var(--line)}
+.menu.lista .mi:last-child{border-bottom:0}
+.menu.lista .mi[disabled]{opacity:.5}
+.mi .mtx{flex:1;min-width:0}
+.mi .mval{color:var(--muted);font-weight:500}
+.mi .msig{margin-left:auto;color:var(--muted);opacity:.6;display:grid}
+.mi.on{font-weight:800}
+.mdot,.mradio{width:22px;height:22px;flex:none;display:grid;place-items:center}
+.mdot i{width:11px;height:11px;border-radius:50%;background:var(--c)}
+.mradio::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid #d6cfcf;box-sizing:border-box}
+.mradio.on::before{border:6px solid var(--red)}
+.tomas{gap:8px}
+.gcard{margin:0 0 8px}
+.gtop{padding:10px 12px;gap:10px;align-items:center}
+.gcard .gg{min-width:40px;height:40px;font-size:14px;border-radius:12px}
+.gcard .gx{gap:1px}
+.gcard .gx b{font-size:14.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gcard .gx small{font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.gcard .gn{padding-top:0}
+.gcard .gn b{font-size:20px}
+.gcard .gn small{font-size:11px}
 .apkbar{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:16px;background:var(--red);color:#fff;padding:12px 14px;margin:0 0 14px}
 .apkbar span{flex:1;min-width:0}
 .apkbar b{display:block;font-size:15.5px;font-weight:800}
@@ -880,7 +930,7 @@ const I = {
   user:'<circle cx="9.5" cy="8" r="3.6"/><path d="M3 20.5c.8-3.7 3.3-5.8 6.5-5.8s5.7 2.1 6.5 5.8"/><path d="M18 7.5h5M20.5 5v5"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
   calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17.5h2"/>',
-  back:'<path d="M15 5l-7 7 7 7"/>', next:'<path d="M9 5l7 7-7 7"/>', check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>', next:'<path d="M9 5l7 7-7 7"/>', down:'<path d="M6 9l6 6 6-6"/>', check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
   trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/>',
   upload:'<path d="M12 16V5M7 9.5l5-5 5 5M5 20h14"/>', plus:'<path d="M12 5v14M5 12h14"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
@@ -1565,7 +1615,7 @@ function campoHTML(u){
   if (d.tipo === 'fecha') return envolver(`<input class="in" id="${id}" data-bind="${u.c}" type="date" value="${esc(normFecha(val))}" min="${hoyISO()}">`);
   if (d.tipo === 'hora') return envolver(`<input class="in" id="${id}" data-bind="${u.c}" type="time" value="${esc(normHora(val))}" step="300">`);
   if (d.tipo === 'lista')
-    return envolver(`<input class="in" id="${id}" data-bind="${u.c}" data-lista="${esc(d.lista)}" list="dl-${u.c}" value="${esc(val)}" placeholder="${esc(d.ph || 'Escribe o elige')}" autocomplete="off" autocapitalize="words"><datalist id="dl-${u.c}" data-dl="${esc(d.lista)}">${opcionesLista(d.lista)}</datalist>`);
+    return envolver(`<input class="in" id="${id}" data-bind="${u.c}" data-lista="${esc(d.lista)}" value="${esc(val)}" placeholder="${esc(d.ph || 'Escribe o elige')}" autocomplete="off" autocapitalize="words" aria-autocomplete="list" aria-expanded="false">`);
   if (d.tipo === 'opciones') return envolver(`<div class="radios">${d.opciones.map(([v, l]) => `<label class="radio ${val === v ? 'sel' : ''}"><input type="radio" name="op-${u.c}" data-bind="${u.c}" value="${esc(v)}" ${val === v ? 'checked' : ''}>${esc(l)}</label>`).join('')}</div>`, true).replace(`<label for="${id}">`, '<span class="flabel">').replace(`${marca(u)}</label>`, `${marca(u)}</span>`);
   if (d.tipo === 'fotos') return envolver(`<div id="up-${u.c}"></div><input type="file" id="in-${u.c}" data-subir="${u.c}" accept="image/*" multiple class="hide">`, false);
   if (d.tipo === 'documento') return envolver(`<div id="up-${u.c}"></div><input type="file" id="in-${u.c}" data-subir="${u.c}" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hide">`).replace(`<label for="${id}">`, '<span class="flabel">').replace(`${marca(u)}</label>`, `${marca(u)}</span>`);
@@ -1756,7 +1806,6 @@ function aplicarConfig(j, fresco){
   CFG.ajustes = j.ajustes || {}; CFG.listas = j.listas || {}; CFG.textos = j.textos || 0; CFG.version = j.version || 0; CFG.cargado = CFG.cargado || fresco;
   $('#bizname').textContent = negocio();
   // Actualiza las listas abiertas sin perder lo que el cliente ya escribió
-  $$('datalist[data-dl]').forEach(dl => { dl.innerHTML = opcionesLista(dl.dataset.dl); });
 }
 async function verGaleria(carpeta){
   modal(`<h3>Textos predeterminados</h3><p>Anota el número del texto que te guste.</p><div class="viewer" id="viewer"><div class="loading"><span class="spin-d"></span>Cargando…</div></div><button class="btn primary block" data-act="cerrar-modal" style="margin-top:6px;background:var(--brand)">Cerrar</button>`);
@@ -2059,7 +2108,9 @@ function pintarSync(){ const b = $('#btnReload'); if (b) b.outerHTML = syncHTML(
 const INFO_APK = 'version-app.json';
 let apkNueva = null, apkOfrecida = 0, apkRevisada = 0, apkBajando = false;
 function apkInstalada(){
-  try { if (PUENTE && PUENTE.versionApp) { const [c, n] = String(PUENTE.versionApp() || '').split('|'); return {code:Number(c) || 0, name:n || '', sabe:!!PUENTE.actualizarApp}; } } catch(e){}
+  // Solo las versiones con actualizadorOk se actualizan desde la app: las de antes (5 dic, 5:44 y 7:21) se cerraban al tocar
+  // Actualizar, así que a esas se les ofrece bajarla con el navegador (una última vez)
+  try { if (PUENTE && PUENTE.versionApp) { const [c, n] = String(PUENTE.versionApp() || '').split('|'); return {code:Number(c) || 0, name:n || '', sabe:!!(PUENTE.actualizarApp && PUENTE.actualizadorOk)}; } } catch(e){}
   return {code:0, name:'', sabe:false};   // APK de antes: no sabe actualizarse sola
 }
 function baseApk(){ const u = urlPagina() || linkQR() || ''; return /^https?:\/\//.test(u) ? u.replace(/[?#].*$/, '').replace(/[^/]*$/, '') : ''; }
@@ -2137,6 +2188,98 @@ function progApk(estado, pct, msg){
   if (b) { b.disabled = !fin && estado !== ''; if (fin) { b.innerHTML = ico('sync', 20) + 'Reintentar'; apkBajando = false; } }
   const d = $('[data-act="apk-despues"]'); if (d) d.disabled = estado === 'descargando';   // mientras baja, no se puede cerrar
 }
+
+/* ---------------- Sugerencias al escribir (escuela, carrera, jardín) ----------------
+   Antes se usaba la lista del propio celular (datalist): en Android salía encimada, medio transparente o no salía.
+   Ahora la lista es de la app: igual en todos los celulares, filtra al escribir (sin importar acentos) y entiende siglas (UNACH). */
+let sugEl = null, sugInput = null, sugSel = -1, sugCierre = 0;
+function itemsSugerencia(el){
+  const items = [], vistos = new Set();
+  const add = (v, sub, alias) => { const t = clean(v), k = norm(t); if (!t || vistos.has(k)) return; vistos.add(k); items.push({v:t, sub:sub || '', alias:alias || ''}); };
+  const escuelas = () => lista('Escuelas').forEach(o => add(o, SIGLAS_ESCUELAS[o] || '', SIGLAS_ESCUELAS[o] || ''));
+  if (el.dataset.lista) { if (el.dataset.lista === 'Escuelas') escuelas(); else lista(el.dataset.lista).forEach(o => add(o)); return items; }
+  const f = el.dataset.sug;
+  if (f === 'jardin') unicos(S.tomas.map(t => t.jardin)).forEach(x => add(x, 'Ya lo usaste'));
+  if (f === 'escuelaT') { unicos(S.tomas.map(t => t.escuela)).forEach(x => add(x, 'En tus tomas')); escuelas(); }
+  if (f === 'carreraT') {
+    // Grupos ya registrados de esa escuela (los mismos de la sección Grupos), lo ya capturado y la lista de carreras
+    const ke = norm(canonico('Escuelas', S.tomaVal.escuela || ''));
+    if (ke) grupos().filter(g => norm(canonico('Escuelas', g.escuela)) === ke)
+      .forEach(g => add(`${g.carrera} ${g.grado}`, `Grupo registrado · ${g.personas === 1 ? '1 alumno' : g.personas + ' alumnos'}`));
+    // de tus tomas: si ya hay escuela, solo las de esa escuela
+    unicos(S.tomas.filter(t => !ke || norm(canonico('Escuelas', t.escuela)) === ke).map(t => t.carrera)).forEach(x => add(x, 'En tus tomas'));
+    lista('Carreras').forEach(o => add(o));
+  }
+  return items;
+}
+function filtrarSug(items, q){
+  const k = norm(clean(q)); if (!k) return items;
+  const toks = k.split(' ').filter(Boolean);
+  return items.map((it, i) => {
+    const a = norm(it.v), b = norm(it.alias), hay = a + ' ' + b;
+    if (!toks.every(t => hay.includes(t))) return null;
+    const p = a.startsWith(k) ? 0 : b.split(/[\s/]+/).some(w => w && w.startsWith(k)) ? 1 : (' ' + a).includes(' ' + toks[0]) ? 2 : 3;
+    return {it, p, i};
+  }).filter(Boolean).sort((x, y) => x.p - y.p || x.i - y.i).map(x => x.it);
+}
+function abrirSug(el){
+  const items = filtrarSug(itemsSugerencia(el), el.value);
+  cerrarSug();
+  if (!items.length || (items.length === 1 && norm(items[0].v) === norm(clean(el.value)))) return;
+  sugInput = el; sugSel = -1;
+  const caja = document.createElement('div');
+  caja.className = 'sugs'; caja.id = 'sugs'; caja.setAttribute('role', 'listbox');
+  caja.innerHTML = items.slice(0, 60).map((it, i) => `<button type="button" class="sug" role="option" data-act="sug" data-i="${i}" data-v="${esc(it.v)}"><span>${esc(it.v)}</span>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</button>`).join('')
+    + (items.length > 60 ? '<div class="sugmas">Sigue escribiendo para ver más…</div>' : '');
+  el.insertAdjacentElement('afterend', caja);
+  sugEl = caja; el.setAttribute('aria-expanded', 'true');
+}
+function cerrarSug(){
+  if (sugEl && sugEl.parentNode) sugEl.parentNode.removeChild(sugEl);
+  if (sugInput) sugInput.setAttribute('aria-expanded', 'false');
+  sugEl = null; sugInput = null; sugSel = -1;
+}
+function elegirSug(v){
+  const el = sugInput; if (!el) return;
+  cerrarSug();
+  el.value = v;
+  el.dispatchEvent(new Event('input', {bubbles:true}));
+  el.dispatchEvent(new Event('change', {bubbles:true}));
+  cerrarSug();
+  sugCierre = Date.now();
+  el.blur();
+}
+const conSug = el => !!(el && el.matches && el.matches('input[data-lista],input[data-sug]'));
+document.addEventListener('focusin', e => {
+  const el = e.target;
+  if (!conSug(el)) return;
+  abrirSug(el);
+  // Que se vea el campo y la lista arriba del teclado
+  setTimeout(() => {
+    if (document.activeElement !== el) return;
+    const r = el.getBoundingClientRect(), alto = window.visualViewport ? visualViewport.height : innerHeight;
+    if (r.bottom + 170 > alto) el.scrollIntoView({block:'start', behavior:'smooth'});
+  }, 350);
+});
+document.addEventListener('input', e => { if (conSug(e.target) && document.activeElement === e.target) abrirSug(e.target); });
+document.addEventListener('focusout', e => {
+  if (e.target !== sugInput) return;
+  const el = e.target;
+  setTimeout(() => { if (sugInput === el && document.activeElement !== el) cerrarSug(); }, 220);
+});
+// Al tocar una sugerencia no se pierde el foco antes de elegirla
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.sugs')) e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  if (!sugEl || e.target !== sugInput) return;
+  const bs = [...sugEl.querySelectorAll('.sug')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    sugSel = Math.max(0, Math.min(bs.length - 1, sugSel + (e.key === 'ArrowDown' ? 1 : -1)));
+    bs.forEach((b, i) => b.classList.toggle('on', i === sugSel));
+    if (bs[sugSel]) bs[sugSel].scrollIntoView({block:'nearest'});
+  } else if (e.key === 'Enter' && sugSel >= 0 && bs[sugSel]) { e.preventDefault(); elegirSug(bs[sugSel].dataset.v); }
+  else if (e.key === 'Escape') cerrarSug();
+});
 
 /* ---------------- Calendario de tomas (v14) ----------------
    Tomas grupales que captura el negocio. Son independientes de los registros de alumnos y de las citas.
@@ -2261,18 +2404,87 @@ function listaTomasHTML(l, prox){
   return `<div class="tomas">${h}</div>`;
 }
 function pillEstado(e){ return e === 'CONFIRMADA' ? '' : `<span class="tpill e-${e === 'POR CONFIRMAR' ? 'porconf' : e.toLowerCase()}">${esc(e)}</span>`; }
+// "20 jun" (con el año si no es este año)
+function fechaMini(f){ const d = fechaDe(f); return conAnio(f, `${d.getDate()} ${MESES_C[d.getMonth()]}`); }
+// Resumen corto de gala, papeles y quema: "fechas pendientes" · "Gala 20 jun · 2 pendientes" (el detalle sale en el menú al tocar la tarjeta)
+function resumenFechas(t){
+  const partes = FECHAS_EXTRA.filter(([k]) => t[k]).map(([k, , c]) => `${c} ${fechaMini(t[k])}`), falta = FECHAS_EXTRA.filter(([k]) => !t[k]).length;
+  if (!partes.length) return 'fechas pendientes';
+  if (falta) partes.push(falta === 1 ? '1 pendiente' : `${falta} pendientes`);
+  return partes.join(' · ');
+}
 function tomaHTML(t, prox){
-  const id = esc(t.id), meta = FECHAS_EXTRA.map(([k, , corto]) => `<span>${corto}: ${t[k] ? esc(fechaCortaToma(t[k])) : '<i>pendiente</i>'}</span>`).join('');
-  return `<div class="toma${activa(t) ? '' : ' cancelada'}${prox ? ' prox' : ''}">
-    <button class="tmain" data-act="abrir-toma" data-id="${id}"><span class="tnum">${t.n || '—'}</span>
-      <span class="tx"><span class="tfecha">${esc(diaToma(t.fecha))}${prox ? '<span class="tpill prox">Próxima</span>' : ''}${pillEstado(t.estado)}</span>
+  const id = esc(t.id);
+  return `<div class="toma${activa(t) ? '' : ' cancelada'}${prox ? ' prox' : ''}" data-id="${id}">
+    <button class="tmain" data-act="menu-toma" data-id="${id}" aria-haspopup="dialog"><span class="tnum">${t.n || '—'}</span>
+      <span class="tx"><span class="tfecha">${esc(diaToma(t.fecha))}${prox ? '<span class="tpill prox">Próxima</span>' : ''}${pillEstado(t.estado)}${t.alumnos ? `<span class="tal">${esc(alumnosTxt(t.alumnos))}</span>` : ''}</span>
         <b>${esc(quien(t) || 'SIN ESCUELA')}</b>
-        <small>${esc([t.jardin, alumnosTxt(t.alumnos)].filter(Boolean).join(' · ') || 'Sin jardín')}</small>
-        <span class="tmeta">${t.telefono ? `<span>Tel. ${esc(telBonito(t.telefono))}</span>` : ''}${meta}</span>
-        ${t.notas ? `<span class="tnotas">${esc(t.notas)}</span>` : ''}</span></button>
-    ${t.telefono ? `<div class="tacts"><button class="tool sm" data-act="abrir-url" data-u="https://wa.me/52${esc(t.telefono)}">${ico('chat', 18)}WhatsApp</button><button class="tool sm" data-act="toma-copiar" data-tel="${esc(t.telefono)}">${ico('copy', 18)}Copiar</button></div>` : ''}
+        <small>${esc([t.jardin, resumenFechas(t)].filter(Boolean).join(' · '))}</small></span>
+      <span class="tmasic">${ico('mas', 20)}</span></button>
   </div>`;
 }
+// Para cambiar una toma desde la lista (menú de la tarjeta) sin abrir el formulario
+function editarDesdeLista(id){
+  const t = tomas().find(x => x.id === id); if (!t) return null;
+  Object.assign(S, {tomaEdit:t, tomaGuardando:false, tomaErr:''});
+  S.tomaVal = {fecha:t.fecha, jardin:t.jardin, escuela:t.escuela, carrera:t.carrera, alumnos:t.alumnos, telefono:t.telefono, gala:t.gala, papeles:t.papeles, quema:t.quema, estado:t.estado, notas:t.notas};
+  return t;
+}
+// Tocar una toma: sale desde abajo el menú con sus datos y opciones (como el de tu otra app)
+function menuToma(id){
+  const t = tomas().find(x => x.id === id); if (!t) return;
+  const tid = esc(t.id), tel = t.telefono, act = activa(t), sig = `<span class="msig">${ico('next', 18)}</span>`;
+  const sub = [act ? (t.n ? 'N° ' + t.n : '') : 'CANCELADA', fechaCortaToma(t.fecha), t.jardin, t.alumnos ? alumnosTxt(t.alumnos) : ''].filter(Boolean).join(' · ');
+  const fila = ([k, largo]) => `<button class="mi" data-act="tm-fecha" data-id="${tid}" data-k="${k}"><span class="mdot" style="--c:${COLOR_EVENTO[largo]}"><i></i></span><span class="mtx">${esc(largo)}: <span class="mval">${t[k] ? esc(fechaCortaToma(t[k])) : 'pendiente'}</span></span>${sig}</button>`;
+  modal(`<div class="mtit"><b>${esc(quien(t) || 'SIN ESCUELA')}</b><small>${esc(mayus1(sub))}</small>${t.notas ? `<small class="mnota">${esc(t.notas)}</small>` : ''}</div>
+    <div class="menu lista">
+      <button class="mi" data-act="tm-editar" data-id="${tid}">${ico('edit', 22)}Editar toma</button>
+      ${tel ? `<button class="mi" data-act="abrir-url" data-u="https://wa.me/52${esc(tel)}">${ico('chat', 22)}<span class="mtx">WhatsApp <span class="mval">${esc(telBonito(tel))}</span></span></button>
+      <button class="mi" data-act="tm-copiar" data-tel="${esc(tel)}">${ico('copy', 22)}Copiar teléfono</button>` : ''}
+      ${act ? `<button class="mi" data-act="toma-reagendar-l" data-id="${tid}">${ico('cal', 22)}Reagendar</button>${FECHAS_EXTRA.map(fila).join('')}` : ''}
+      <button class="mi" data-act="tm-estado" data-id="${tid}">${ico('check', 22)}<span class="mtx">Estado: <span class="mval">${esc(t.estado || 'CONFIRMADA')}</span></span>${sig}</button>
+      <button class="mi bad" data-act="tm-eliminar" data-id="${tid}">${ico('trash', 22)}Eliminar</button>
+      <button class="mi" data-act="cerrar-modal">${ico('x', 22)}Cerrar</button>
+    </div>`, 'hoja');
+}
+// Noche de gala, Entrega de papeles o Quema desde el menú: solo pide esa fecha
+function menuFechaToma(id, k){
+  const t = editarDesdeLista(id), ex = FECHAS_EXTRA.find(x => x[0] === k); if (!t || !ex) return;
+  const largo = ex[1], f = t[k] || '';
+  modal(`<h3>${esc(largo)}</h3><p class="small" style="margin-top:-6px">${esc(quien(t))} · toma del ${esc(fechaCortaToma(t.fecha))}</p>
+    <div class="f"><span class="flabel">Fecha</span><label class="in cuando">${ico('cal', 20)}<span id="fexTxt" class="${f ? '' : 'sinelegir'}">${f ? esc(mayus1(fechaCortaToma(f))) : 'Elige la fecha'}</span><input type="date" id="fexFecha" data-k="${k}" value="${esc(f)}" aria-label="${esc(largo)}"></label></div>
+    <div class="errmini" id="fexErr"></div>
+    <div class="actions"><button class="btn ghost" data-act="cerrar-modal">Cancelar</button><button class="btn primary" data-act="toma-fecha-ok" style="flex:1">Guardar</button></div>
+    ${f ? `<button class="btn ghost block" data-act="toma-fecha-quitar" style="margin-top:8px">Quitar la fecha (queda pendiente)</button>` : ''}`);
+}
+function okFechaToma(quitar){
+  const t = S.tomaEdit, i = $('#fexFecha'); if (!t || !i) { closeModal(); return; }
+  const k = i.dataset.k, ex = FECHAS_EXTRA.find(x => x[0] === k); if (!ex) { closeModal(); return; }
+  const f = quitar ? '' : normFecha(i.value);
+  if (!quitar && !f) { $('#fexErr').textContent = 'Elige la fecha.'; return; }
+  closeModal();
+  if (f === (t[k] || '')) return;
+  S.tomaVal[k] = f;
+  guardarToma({[k]:f}, 'fecha', f ? `${ex[1]}: ${fechaCortaToma(f)}` : `${ex[1]}: pendiente`);
+}
+// Estado desde el menú: CONFIRMADA, POR CONFIRMAR, REAGENDADA o CANCELADA
+function menuEstadoToma(id){
+  const t = editarDesdeLista(id); if (!t) return;
+  const e0 = t.estado || 'CONFIRMADA';
+  modal(`<div class="mtit"><b>Estado de la toma</b><small>${esc(quien(t))} · ${esc(fechaCortaToma(t.fecha))}</small></div>
+    <div class="menu lista">${ESTADOS_TOMA.map(e => `<button class="mi${e === e0 ? ' on' : ''}" data-act="tm-estado-v" data-v="${e}" aria-pressed="${e === e0}"><span class="mradio${e === e0 ? ' on' : ''}"></span><span class="mtx">${esc(e)}${e === 'CANCELADA' ? ' <span class="mval">· tachada y sin número</span>' : ''}</span></button>`).join('')}
+      <button class="mi" data-act="menu-toma" data-id="${esc(t.id)}">${ico('back', 22)}Regresar</button></div>`, 'hoja');
+}
+function elegirEstadoToma(v){
+  const t = S.tomaEdit; closeModal();
+  if (!t || !ESTADOS_TOMA.includes(v) || v === (t.estado || 'CONFIRMADA')) return;
+  if (v === 'CANCELADA') guardarToma({estado:v}, 'cancelar');
+  else if (t.estado === 'CANCELADA') guardarToma({estado:v}, 'reactivar');
+  else guardarToma({estado:v}, 'estado', 'Estado: ' + v);
+}
+// Error al guardar o eliminar: en el formulario sale arriba; desde el menú de la tarjeta, como aviso
+function errorToma(msg){ if (S.vista === 'toma') S.tomaErr = msg; else { S.tomaErr = ''; toast(msg, 6000); } render(); }
+function reagendarDesdeLista(id){ if (editarDesdeLista(id)) reagendarToma(); }
 function eventosHTML(){
   const ev = eventosTomas(hoyISO(), null);
   if (!ev.length) return vacioTomas('No hay eventos próximos', '');
@@ -2312,9 +2524,9 @@ function vToma(){
     <div class="shead"><h2>${t ? (t.n ? 'Toma N° ' + t.n : 'Toma') : 'Nueva toma'}</h2><button data-act="atras" ${dis}>Cerrar</button></div>
     ${canc ? `<div class="warnbar" style="margin:0 0 14px">Esta toma está <b>cancelada</b>: no lleva número ni avisa. Toca <b>Reactivar toma</b> para volver a contarla.</div>` : ''}
     ${campoFechaToma('fecha', 'Fecha de la toma', true)}
-    ${campo('jardin', 'Jardín / lugar', `<input class="in may" id="t-jardin" data-tv="jardin" list="dl-jardin" value="${esc(v.jardin || '')}" placeholder="Ej. Casa Lago" autocomplete="off"><datalist id="dl-jardin">${unicos(S.tomas.map(x => x.jardin)).map(x => `<option value="${esc(x)}">`).join('')}</datalist>`)}
-    ${campo('escuela', 'Escuela', `<input class="in may" id="t-escuela" data-tv="escuela" list="dl-escuela" value="${esc(v.escuela || '')}" placeholder="Ej. UNACH" autocomplete="off"><datalist id="dl-escuela">${unicos(S.tomas.map(x => x.escuela)).map(x => `<option value="${esc(x)}">`).join('')}</datalist><div class="emsg">Escribe la escuela o la carrera.</div>`)}
-    ${campo('carrera', 'Carrera o grupo', `<input class="in may" id="t-carrera" data-tv="carrera" value="${esc(v.carrera || '')}" placeholder="Ej. Medicina A" autocomplete="off">`)}
+    ${campo('jardin', 'Jardín / lugar', `<input class="in may" id="t-jardin" data-tv="jardin" data-sug="jardin" value="${esc(v.jardin || '')}" placeholder="Ej. Casa Lago" autocomplete="off" aria-autocomplete="list" aria-expanded="false">`)}
+    ${campo('escuela', 'Escuela', `<input class="in may" id="t-escuela" data-tv="escuela" data-sug="escuelaT" value="${esc(v.escuela || '')}" placeholder="Escribe o elige (ej. UNACH)" autocomplete="off" aria-autocomplete="list" aria-expanded="false"><div class="emsg">Escribe la escuela o la carrera.</div>`)}
+    ${campo('carrera', 'Carrera o grupo', `<input class="in may" id="t-carrera" data-tv="carrera" data-sug="carreraT" value="${esc(v.carrera || '')}" placeholder="Escribe o elige (ej. Medicina A)" autocomplete="off" aria-autocomplete="list" aria-expanded="false">`)}
     ${campo('alumnos', 'Alumnos', `<input class="in" id="t-alumnos" data-tv="alumnos" inputmode="numeric" value="${esc(v.alumnos || '')}" placeholder="Opcional" autocomplete="off" style="max-width:160px">`)}
     ${campo('telefono', 'Teléfono del grupo', `<input class="in" id="t-telefono" data-tv="telefono" type="tel" inputmode="tel" value="${esc(v.telefono || '')}" placeholder="10 dígitos (opcional)" autocomplete="off"><div id="t-telbtns">${telBtnsHTML()}</div><div class="emsg">El teléfono debe tener 10 números.</div>`)}
     ${campoFechaToma('gala', 'Noche de gala')}${campoFechaToma('papeles', 'Entrega de papeles')}${campoFechaToma('quema', 'Quema')}
@@ -2345,15 +2557,16 @@ function cambioToma(k, el){
 }
 const ahoraTexto = () => { const d = new Date(); return `${isoDe(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`; };
 // Guarda lo del formulario. cambio = {estado} o {fecha} (Cancelar, Reactivar, Reagendar)
-async function guardarToma(cambio, como){
+async function guardarToma(cambio, como, aviso){
   if (S.tomaGuardando) return;
   const t = S.tomaEdit, v = Object.assign({}, S.tomaVal, cambio || {}), may = x => clean(x).toUpperCase();
   const fecha = normFecha(v.fecha), tel = String(v.telefono || '').replace(/\D/g, ''), malos = [];
   if (!fecha) malos.push('t-fecha');
   if (!clean(v.escuela) && !clean(v.carrera)) malos.push('t-escuela');
   if (tel && tel.length !== 10) malos.push('t-telefono');
+  if (malos.length && S.vista !== 'toma') { toast('A esta toma le falta la fecha o la escuela, o el teléfono no tiene 10 dígitos. Ábrela con «Editar toma» para corregirla.', 6000); return; }
   if (!marcarMalos(malos)) return;
-  if (S.via === 'pin' && verSrv() && verSrv() < 14) { S.tomaErr = 'Para guardar tomas con PIN falta pegar el Code.gs nuevo (versión 14) en Apps Script. Ver LEEME.'; render(); return; }
+  if (S.via === 'pin' && verSrv() && verSrv() < 14) { errorToma('Para guardar tomas con PIN falta pegar el Code.gs nuevo (versión 14) en Apps Script. Ver LEEME.'); return; }
   const datos = {id:t ? t.id : uid(), fecha, jardin:may(v.jardin), escuela:may(v.escuela), carrera:may(v.carrera), alumnos:String(v.alumnos || '').replace(/\D/g, ''),
     telefono:tel, gala:normFecha(v.gala), papeles:normFecha(v.papeles), quema:normFecha(v.quema),
     estado:ESTADOS_TOMA.includes(v.estado) ? v.estado : 'CONFIRMADA', notas:clean(v.notas).toUpperCase(), creada:t ? t.creada : ahoraTexto()};
@@ -2364,7 +2577,7 @@ async function guardarToma(cambio, como){
     const antes = 'ANTES: ' + fechaCortaToma(t.fecha).toUpperCase();
     if (!datos.notas.includes(antes)) datos.notas = datos.notas ? datos.notas + ' · ' + antes : antes;
   }
-  S.tomaGuardando = true; S.tomaErr = ''; render();
+  S.tomaGuardando = true; S.tomaErr = ''; if (S.vista === 'toma') render();
   try {
     await api({accion:'guardarToma', toma:datos});
     S.tomasPend.set(datos.id, {toma:Object.assign({}, datos), t:Date.now()});
@@ -2372,12 +2585,15 @@ async function guardarToma(cambio, como){
     S.tomas = i >= 0 ? S.tomas.map((x, j) => j === i ? nueva : x) : S.tomas.concat([nueva]);
     S.tomaGuardando = false;
     const n = tomas().find(x => x.id === datos.id);
-    toast(como === 'cancelar' ? 'Toma cancelada' : como === 'reactivar' ? `Toma reactivada${n && n.n ? ': N° ' + n.n : ''}` : reagendada ? `Toma reagendada para el ${fechaCortaToma(fecha)}${n && n.n ? ' (N° ' + n.n + ')' : ''}` : (t ? 'Toma guardada' : `Toma agregada${n && n.n ? ': N° ' + n.n : ''}`), 3500);
+    toast(aviso || (como === 'cancelar' ? 'Toma cancelada' : como === 'reactivar' ? `Toma reactivada${n && n.n ? ': N° ' + n.n : ''}` : reagendada ? `Toma reagendada para el ${fechaCortaToma(fecha)}${n && n.n ? ' (N° ' + n.n + ')' : ''}` : (t ? 'Toma guardada' : `Toma agregada${n && n.n ? ': N° ' + n.n : ''}`)), 3500);
     avisarCambioTomas(); programarAvisosAPK();
-    S.tomaEdit = null; atras();
+    S.tomaEdit = null;
+    if (S.vista === 'toma') atras(); else render();
     recargarDespues();
   } catch(e) {
-    S.tomaGuardando = false; S.tomaErr = 'No se pudo guardar: ' + (e.message || String(e)); render();
+    S.tomaGuardando = false; S.tomaErr = 'No se pudo guardar: ' + (e.message || String(e));
+    if (S.vista !== 'toma') { toast(S.tomaErr, 6000); S.tomaErr = ''; }
+    render();
     const er = $('.errbar[role="alert"]'); if (er) er.scrollIntoView({behavior:'smooth', block:'center'});
   }
 }
@@ -2399,7 +2615,7 @@ function okReagendar(){
 async function eliminarToma(){
   const t = S.tomaEdit; if (!t) return;
   if (!(await confirmar('Eliminar toma', `¿Eliminar la toma de ${quien(t) || 'esta escuela'} del ${fechaCortaToma(t.fecha)}? No se puede deshacer.`, 'Eliminar'))) return;
-  if (S.via === 'pin' && verSrv() && verSrv() < 14) { S.tomaErr = 'Para eliminar tomas con PIN falta pegar el Code.gs nuevo (versión 14). Ver LEEME.'; render(); return; }
+  if (S.via === 'pin' && verSrv() && verSrv() < 14) { errorToma('Para eliminar tomas con PIN falta pegar el Code.gs nuevo (versión 14). Ver LEEME.'); return; }
   S.tomaGuardando = true; render();
   try {
     await api({accion:'eliminarToma', id:t.id});
@@ -2407,8 +2623,9 @@ async function eliminarToma(){
     S.tomas = S.tomas.filter(x => x.id !== t.id);
     S.tomaGuardando = false; S.tomaEdit = null;
     toast('Toma eliminada'); avisarCambioTomas(); programarAvisosAPK();
-    atras(); recargarDespues();
-  } catch(e) { S.tomaGuardando = false; S.tomaErr = 'No se pudo eliminar: ' + (e.message || String(e)); render(); }
+    if (S.vista === 'toma') atras(); else render();
+    recargarDespues();
+  } catch(e) { S.tomaGuardando = false; errorToma('No se pudo eliminar: ' + (e.message || String(e))); }
 }
 // Con Google se escribe directo en la hoja: se le avisa al servidor para que los otros celulares se actualicen luego luego
 function avisarCambioTomas(){
@@ -3154,11 +3371,28 @@ function vGrupos(){
 }
 function cuentaGrupos(gs){ return gs.length === 1 ? '1 grupo' : gs.length + ' grupos'; }
 function gruposHTML(gs){
-  return gs.length ? gs.map(g => `<div class="gcard"><button class="gtop" data-act="ver-grupo" data-k="${esc(g.clave)}"><span class="gg">${esc(g.grado)}</span>
-      <span class="gx"><b>${esc(g.alias || g.carrera)}</b><small>${g.alias ? esc(g.carrera + ' ' + g.grado) + ' · ' : ''}${esc(g.escuela)}</small><span class="gchips">${resumenTramites(g)}</span></span>
-      <span class="gn"><b>${g.personas}</b><small>${g.personas === 1 ? 'alumno' : 'alumnos'}</small></span></button>
-      <div class="gacts"><button data-act="ver-grupo" data-k="${esc(g.clave)}">${ico('users', 19)}Ver alumnos</button>${g.carpeta ? `<button data-act="abrir-url" data-u="${esc(g.carpeta)}">${ico('folder', 19)}Carpeta en Drive</button>` : `<button data-act="ver-grupo" data-k="${esc(g.clave)}" disabled style="opacity:.5">${ico('folder', 19)}Sin carpeta aún</button>`}</div></div>`).join('')
+  return gs.length ? gs.map(g => grupoCardHTML(g)).join('')
     : `<div class="empty">${S.qg ? 'No hay grupos con esa búsqueda.' : 'Todavía no hay grupos. Se forman solos cuando los alumnos llenan escuela, carrera y grupo.'}</div>`;
+}
+function grupoCardHTML(g){
+  const k = esc(g.clave);
+  return `<div class="gcard" data-k="${k}"><button class="gtop" data-act="menu-grupo" data-k="${k}" aria-haspopup="dialog"><span class="gg">${esc(g.grado)}</span>
+      <span class="gx"><b>${esc(g.alias || g.carrera)}</b><small>${g.alias ? esc(g.carrera + ' ' + g.grado) + ' · ' : ''}${esc(g.escuela)}</small></span>
+      <span class="gn"><b>${g.personas}</b><small>${g.personas === 1 ? 'alumno' : 'alumnos'}</small></span><span class="tmasic">${ico('mas', 20)}</span></button></div>`;
+}
+function elegirGrupo(k){ if (S.grupoSel !== k) { S.gq = ''; S.ge = 'todos'; } S.grupoSel = k; }
+// Tocar un grupo: sale desde abajo el menú con sus opciones
+function menuGrupo(k){
+  const g = grupoPorClave(k); if (!g) return;
+  const kk = esc(g.clave);
+  modal(`<div class="mtit"><b>${esc(g.alias || g.carrera)}</b><small>${esc([g.alias ? g.carrera + ' ' + g.grado : 'Grupo ' + g.grado, g.escuela].join(' · '))}</small><div class="gchips">${resumenTramites(g)}</div></div>
+    <div class="menu lista">
+      <button class="mi" data-act="gm-ver" data-k="${kk}">${ico('users', 22)}<span class="mtx">Ver alumnos <span class="mval">(${g.personas})</span></span></button>
+      ${g.carpeta ? `<button class="mi" data-act="abrir-url" data-u="${esc(g.carpeta)}">${ico('folder', 22)}Carpeta en Drive</button>` : `<button class="mi" disabled>${ico('folder', 22)}<span class="mtx">Carpeta en Drive <span class="mval">(todavía no hay)</span></span></button>`}
+      <button class="mi" data-act="gm-nombre" data-k="${kk}">${ico('edit', 22)}${g.alias ? 'Cambiar nombre' : 'Ponerle nombre'}</button>
+      <button class="mi" data-act="gm-tabla" data-k="${kk}">${ico('sheet', 22)}Tabla (Excel)</button>
+      <button class="mi" data-act="cerrar-modal">${ico('x', 22)}Cerrar</button>
+    </div>`, 'hoja');
 }
 function vGrupo(){
   const g = grupoPorClave(S.grupoSel); if (!g) return vGrupos();
@@ -4363,7 +4597,7 @@ async function revisarCambios(){
 }
 
 /* ---------------- Panel: acciones ---------------- */
-function modal(html){ const root = $('#modal-root'); root.innerHTML = `<div class="mback" data-act="modal-bg"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`; root.className = 'on'; }
+function modal(html, cls){ const root = $('#modal-root'); root.innerHTML = `<div class="mback${cls ? ' ' + cls : ''}" data-act="modal-bg"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`; root.className = 'on'; }
 let confirmRes = null;
 function closeModal(){ const root = $('#modal-root'); const full = root.classList.contains('full'); if (full) cerrandoVisor(); root.innerHTML = ''; root.className = ''; if (full) barras(); if (confirmRes) { const r = confirmRes; confirmRes = null; r(false); } }
 function confirmar(titulo, msg, ok){ return new Promise(res => { modal(`<h3>${esc(titulo)}</h3><p>${esc(msg)}</p><div class="actions"><button class="btn ghost" data-act="cf-no">Cancelar</button><button class="btn danger" data-act="cf-si" style="flex:1">${esc(ok)}</button></div>`); confirmRes = res; }); }
@@ -4496,6 +4730,21 @@ document.addEventListener('click', async e => {
     }
     case 'menu-detalle': menuDetalle(); break;
     case 'nueva-toma': abrirToma(null); break;
+    case 'menu-toma': menuToma(el.dataset.id); break;
+    case 'menu-grupo': menuGrupo(el.dataset.k); break;
+    case 'tm-editar': { closeModal(); const t = tomas().find(x => x.id === el.dataset.id); if (t) abrirToma(t); break; }
+    case 'tm-copiar': closeModal(); copiarTexto(el.dataset.tel, 'Teléfono copiado: ' + telBonito(el.dataset.tel)); break;
+    case 'tm-fecha': menuFechaToma(el.dataset.id, el.dataset.k); break;
+    case 'toma-fecha-ok': okFechaToma(false); break;
+    case 'toma-fecha-quitar': okFechaToma(true); break;
+    case 'tm-estado': menuEstadoToma(el.dataset.id); break;
+    case 'tm-estado-v': elegirEstadoToma(el.dataset.v); break;
+    case 'tm-eliminar': if (editarDesdeLista(el.dataset.id)) eliminarToma(); break;
+    case 'gm-ver': closeModal(); elegirGrupo(el.dataset.k); ir('admin', 'grupo'); break;
+    case 'gm-nombre': elegirGrupo(el.dataset.k); renombrarGrupo(); break;
+    case 'gm-tabla': closeModal(); elegirGrupo(el.dataset.k); descargarTablaGrupo(); break;
+    case 'toma-reagendar-l': reagendarDesdeLista(el.dataset.id); break;
+    case 'sug': elegirSug(el.dataset.v); break;
     case 'abrir-toma': { const t = tomaPorId(el.dataset.id); if (t) abrirToma(tomas().find(x => x.id === t.id) || t); break; }
     case 'tomas-f': S.tomasF = el.dataset.v; render(); break;
     case 'ver-eventos': S.tomasF = 'eventos'; if (S.vista === 'tomas') render(); else ir('admin', 'tomas'); break;
@@ -4617,6 +4866,7 @@ document.addEventListener('input', e => {
   if (t.id === 'qm') { S.gq = t.value; const g = grupoPorClave(S.grupoSel), l = $('#gmiembros'); if (g && l) l.innerHTML = miembrosHTML(g); return; }
   if (t.dataset && t.dataset.tv) { cambioToma(t.dataset.tv, t); return; }
   if (t.id === 'ragFecha') { const f = normFecha(t.value), x = $('#ragTxt'); if (x) { x.textContent = f ? mayus1(fechaCortaToma(f)) : 'Elige la fecha nueva'; x.classList.toggle('sinelegir', !f); } const er = $('#ragErr'); if (er) er.textContent = ''; return; }
+  if (t.id === 'fexFecha') { const f = normFecha(t.value), x = $('#fexTxt'); if (x) { x.textContent = f ? mayus1(fechaCortaToma(f)) : 'Elige la fecha'; x.classList.toggle('sinelegir', !f); } const er = $('#fexErr'); if (er) er.textContent = ''; return; }
   if (t.id === 'citaTel' || t.id === 'pinCita' || t.id === 'sesFoto') { const v = t.id === 'sesFoto' ? t.value : t.value.replace(/\D/g, '').slice(0, t.id === 'pinCita' ? 8 : 10); if (v !== t.value) t.value = v; if (t.id === 'citaTel') S.citaTel = v; return; }
   const id = t.dataset && t.dataset.bind; if (!id || t.type === 'radio') return;
   let v = t.value;
@@ -4630,6 +4880,7 @@ document.addEventListener('change', e => {
   const t = e.target, id = t.dataset && t.dataset.bind;
   if (t.dataset && t.dataset.tv) { cambioToma(t.dataset.tv, t); return; }
   if (t.id === 'ragFecha') { const f = normFecha(t.value), x = $('#ragTxt'); if (x) { x.textContent = f ? mayus1(fechaCortaToma(f)) : 'Elige la fecha nueva'; x.classList.toggle('sinelegir', !f); } return; }
+  if (t.id === 'fexFecha') { const f = normFecha(t.value), x = $('#fexTxt'); if (x) { x.textContent = f ? mayus1(fechaCortaToma(f)) : 'Elige la fecha'; x.classList.toggle('sinelegir', !f); } const er = $('#fexErr'); if (er) er.textContent = ''; return; }
   if (t.dataset && t.dataset.subir) { agregarArchivos(t.dataset.subir, t.files); t.value = ''; return; }
   if (!id) return;
   const d = CAMPOS[id.split('__')[0]];
