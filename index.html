@@ -666,6 +666,17 @@ body.adm .vwrap{padding-top:calc(env(safe-area-inset-top) + 40px)}
 .tcard{box-shadow:0 1px 0 var(--line),0 10px 22px -18px rgba(60,20,20,.4)}
 .prog i{background:var(--red)}
 .sinast .req{display:none}
+/* v17: casillas de avisos e historial de cambios */
+.chk{display:flex;align-items:flex-start;gap:10px;margin:12px 0 4px;font-size:15px;line-height:1.35;cursor:pointer}
+.chk input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--red,#c71d1d)}
+.hist{display:flex;flex-direction:column;gap:2px;max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+.hrow{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:0}
+.hav{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#f1edff;color:#4b2bd0;font-weight:800;font-size:13px}
+.htx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.htx b{font-size:14px}
+.htx span{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.htx small{font-size:12px;color:var(--muted)}
 /* Calendario de tomas */
 .tresumen{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .tresumen span{background:rgba(255,255,255,.17);border-radius:999px;padding:7px 13px;font-size:14px;color:#fff}
@@ -908,7 +919,7 @@ const SIGLAS_ESCUELAS = {"Centro de Actualización del Magisterio":"CAM","Centro
 const APP = 'Pixel Arte Registros';
 const NOMBRE_HOJA = 'Registros Pixel Arte';
 const NOMBRE_CARPETA = 'Pixel Arte - Registros';
-const SERVIDOR_MINIMO = 3, SERVIDOR_RECOMENDADO = 16;
+const SERVIDOR_MINIMO = 3, SERVIDOR_RECOMENDADO = 17;
 const LOGO = 'data:image/png;base64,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';   // logo del negocio (va dentro de este archivo)
 const CLIENT_ID_FIJO = String((window.PIXEL_ARTE && window.PIXEL_ARTE.clientId) || '').trim();
 // Única cuenta de Google que puede abrir el panel (se puede cambiar en config.js con  correo: '...').
@@ -924,7 +935,7 @@ const SCRIPT = String((window.PIXEL_ARTE && window.PIXEL_ARTE.script) || '').tri
 const SCRIPT_OK = /^https:\/\/script\.google\.com\/macros\/s\/[-\w]+\/exec$/.test(SCRIPT);
 const ESTADOS = ['Pendiente','Listo','Entregado'];
 const FIJAS = ['Folio','Fecha','Archivos','Estado','ID'];
-const ESPECIALES = ['Ajustes','Listas','Citas','Grupos','Tomas'];
+const ESPECIALES = ['Ajustes','Listas','Citas','Grupos','Tomas','Historial'];
 const AJ = {negocio:'Nombre del negocio', pin:'PIN del panel', linkTextos:'Link de textos predeterminados (opcional)', linkQR:'Link para clientes (QR)'};
 const MAX_FOTO_MB = 30;              // las fotos y archivos se suben tal cual, en su calidad original
 const TROZO_SUBIR = 6 * 1048576;     // archivos grandes se mandan en partes de 6 MB (múltiplo de 3: base64 sin relleno)
@@ -1368,7 +1379,8 @@ async function ponerValor(rango, valor){
 async function gxLeer(q){
   if (q.accion !== 'todo') throw new Error('Lectura desconocida');
   const meta = await leerMeta(S.hoja); S.meta = meta;
-  const titulos = meta.sheets.map(s => s.properties.title);
+  // v17: la pestaña Historial no se lee completa (puede tener miles de renglones): los últimos cambios los da el servidor
+  const titulos = meta.sheets.map(s => s.properties.title).filter(t => t !== 'Historial');
   const r = await gfetch(`${SHEETS}/${S.hoja}/values:batchGet?${titulos.map(x => 'ranges=' + enc(qn(x))).join('&')}&valueRenderOption=FORMATTED_VALUE&majorDimension=ROWS`);
   const out = {tablas:[], ajustes:[], listas:{}};
   (r.valueRanges || []).forEach((vr, i) => {
@@ -1380,6 +1392,10 @@ async function gxLeer(q){
     else if (t === 'Tomas') out.tomas = vals;
     else if (vals.length) out.tablas.push({nombre:t, filas:vals});
   });
+  const claveAv = String((out.ajustes.find(x => /^clave de avisos/i.test(x[0])) || [])[1] || '');
+  if (SCRIPT_OK && claveAv.length >= 20) {
+    try { const j = await pedir(SCRIPT, {method:'POST', body:JSON.stringify({accion:'novedades', clave:claveAv})}, 9000).then(srvLeer); out.historial = j.historial; out.cambios = j.cambios; } catch(e){}
+  }
   return out;
 }
 // Con Google los registros se borran directo en la hoja. Luego se le pide al servidor (v16) que quite los grupos que se
@@ -1436,7 +1452,7 @@ async function gxEscribir(b){
     return {borrados:links.length};
   }
   if (b.accion === 'ajuste') {
-    if (/^pin/i.test(b.clave) && !/^\d{4,8}$/.test(b.valor)) throw new Error('El PIN debe tener de 4 a 8 números.');
+    if (/^pin/i.test(b.clave)) { const m = problemaPin(b.valor); if (m) throw new Error(m); }
     const vals = await leerPestana('Ajustes'), pref = String(b.clave).toLowerCase().split(' (')[0];
     const i = vals.findIndex((r, n) => n > 0 && String(r[0] || '').trim().toLowerCase().indexOf(pref) === 0);
     if (i > 0) { if (String(vals[i][1] || '') !== String(b.valor)) await ponerValor(`${qn('Ajustes')}!B${i + 1}`, b.valor); }
@@ -1472,11 +1488,25 @@ function pinCambio(){
 }
 function gxLeer_(q){
   if (S.via === 'google') return gxLeer(q);
-  return panelPin('listar', {}).then(j => { S.info = Object.assign(S.info || {}, {libro:j.libro, carpeta:j.carpeta}, j.version ? {version:j.version} : {}); return j; });
+  const fresco = !!S.leerFresco; S.leerFresco = false;   // v17: «Sincronizado» pide la hoja tal cual (sin la copia en memoria del servidor)
+  return panelPin('listar', fresco ? {fresco:true} : {}).then(j => { S.info = Object.assign(S.info || {}, {libro:j.libro, carpeta:j.carpeta}, j.version ? {version:j.version} : {}); return j; });
 }
 let cola = Promise.resolve();
+// v17: cada cambio lleva el nombre de quien lo hizo y qué hizo (se anota en la pestaña «Historial»).
+// Los cambios automáticos de la app (auto:true) no se anotan.
 function gxPost(body){
-  const p = cola.then(() => S.via === 'google' ? gxEscribir(body) : panelPin(body.accion, body));
+  const p = cola.then(async () => {
+    let b = body;
+    if (!body.auto) {
+      await asegurarNombre();
+      const detalle = describirCambio(body);
+      b = Object.assign({}, body, {autor:miNombre(), disp:DISP, detalle});
+      if (!detalle && body.accion === 'guardarToma' && S.tomas.some(x => x.id === body.toma.id)) b.auto = true;   // se guardó igual: nada que anotar
+    }
+    const r = S.via === 'google' ? await gxEscribir(b) : await panelPin(b.accion, b);
+    if (S.via === 'google' && !b.auto) anotarGoogle(b);
+    return r;
+  });
   cola = p.catch(() => {});
   return p;
 }
@@ -1938,8 +1968,8 @@ async function migrarListas_(){
     nuevas[n] = Array.from(new Set(oficiales.concat(conservar)));
   });
   Object.keys(S.listas).forEach(n => { if (!(n in nuevas)) nuevas[n] = S.listas[n]; });
-  await api({accion:'listas', listas: nuevas});
-  await api({accion:'ajuste', clave:'Versión listas', valor:String(LISTAS_VERSION)});
+  await api({accion:'listas', listas: nuevas, auto:true});
+  await api({accion:'ajuste', clave:'Versión listas', valor:String(LISTAS_VERSION), auto:true});
   return true;
 }
 // Una sola carga a la vez; si ya hay una en camino, se espera esa misma
@@ -2021,7 +2051,7 @@ function linkQR(){
 function autoLinkQR(){
   const actual = ajusteAdm('link para clientes'), pagina = urlPagina();
   if (pagina && (!actual || /script\.google\.com/.test(actual))) {
-    api({accion:'ajuste', clave:AJ.linkQR, valor:pagina}).then(() => {
+    api({accion:'ajuste', clave:AJ.linkQR, valor:pagina, auto:true}).then(() => {
       const r = S.ajustes.find(r => r[0].toLowerCase().indexOf('link para clientes') === 0);
       if (r) r[1] = pagina; else S.ajustes.push([AJ.linkQR, pagina]);
     }).catch(() => {});
@@ -2235,7 +2265,14 @@ function itemsSugerencia(el){
   if (el.dataset.lista) { if (el.dataset.lista === 'Escuelas') escuelas(); else lista(el.dataset.lista).forEach(o => add(o)); return items; }
   const f = el.dataset.sug;
   if (f === 'jardin') unicos(S.tomas.map(t => t.jardin)).forEach(x => add(x, 'Ya lo usaste'));
-  if (f === 'escuelaT') { unicos(S.tomas.map(t => t.escuela)).forEach(x => add(x, 'En tus tomas')); escuelas(); }
+  if (f === 'escuelaT') {
+    // v17: cada escuela sale con su sigla (lo que se guarda) y abajo su nombre completo. Se encuentra escribiendo
+    // cualquiera de los dos: «unach», «autónoma de chiapas», «tec tuxtla»…
+    const vistosT = new Set();
+    const addT = (sigla, completo, sub) => { const k = norm(sigla + '|' + completo); if (!sigla || vistosT.has(k)) return; vistosT.add(k); items.push({v:sigla, sub, alias:[completo, SIGLAS_ESCUELAS[completo] || ''].join(' ')}); };
+    unicos(S.tomas.map(t => t.escuela)).forEach(x => { const c = nombreDeSigla(x); addT(siglaEscuela(x), c, c ? 'En tus tomas · ' + c : 'En tus tomas'); });
+    lista('Escuelas').forEach(o => { const sg = siglaEscuela(o); addT(sg, o, sg !== o ? o : ''); });
+  }
   if (f === 'carreraT') {
     // Grupos ya registrados de esa escuela (los mismos de la sección Grupos), lo ya capturado y la lista de carreras
     const ke = norm(canonico('Escuelas', S.tomaVal.escuela || ''));
@@ -2304,6 +2341,7 @@ document.addEventListener('focusout', e => {
 });
 // Al tocar una sugerencia no se pierde el foco antes de elegirla
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.sugs')) e.preventDefault(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'miNom') { e.preventDefault(); okNombre(); } });
 document.addEventListener('keydown', e => {
   if (!sugEl || e.target !== sugInput) return;
   const bs = [...sugEl.querySelectorAll('.sug')];
@@ -2333,7 +2371,7 @@ function leerTomas(vals){
   const head = (vals[0] || []).map(h => String(h).trim()), g = (f, k) => { const j = head.indexOf(k); return j >= 0 ? String(f[j] == null ? '' : f[j]).trim() : ''; };
   const out = vals.slice(1).map((f, i) => {
     const est = g(f, 'Estado').toUpperCase();
-    return {id:g(f, 'ID'), fecha:normFecha(g(f, 'Fecha')), jardin:g(f, 'Jardín'), escuela:g(f, 'Escuela'), carrera:g(f, 'Carrera'),
+    return {id:g(f, 'ID'), fecha:normFecha(g(f, 'Fecha')), jardin:g(f, 'Jardín'), escuela:siglaEscuela(g(f, 'Escuela')).toUpperCase(), carrera:g(f, 'Carrera'),
       alumnos:g(f, 'Alumnos').replace(/\D/g, ''), telefono:g(f, 'Teléfono').replace(/\D/g, '').slice(-10),
       gala:normFecha(g(f, 'Noche de gala')), papeles:normFecha(g(f, 'Entrega de papeles')), quema:normFecha(g(f, 'Quema')),
       estado:ESTADOS_TOMA.includes(est) ? est : 'CONFIRMADA', notas:g(f, 'Notas'), creada:g(f, 'Creada'), fila:i + 2};
@@ -2365,6 +2403,20 @@ function tomas(){
   return tomasCache;
 }
 const tomaPorId = id => S.tomas.find(t => t.id === id);
+// v17: escuela de una toma = su sigla («Universidad Autónoma de Chiapas», «UNACH» o «unach» → UNACH). Si no tiene sigla, queda el nombre.
+function siglaEscuela(v){
+  const t = clean(v); if (!t) return '';
+  const c = canonico('Escuelas', t), k = norm(c);
+  let sg = SIGLAS_ESCUELAS[c];
+  if (!sg) { const nom = Object.keys(SIGLAS_ESCUELAS).find(n => norm(n) === k || k.startsWith(norm(n) + ' ')); if (nom) sg = SIGLAS_ESCUELAS[nom]; }
+  return sg ? sg.split(' / ')[0].trim() : t;
+}
+// Nombre completo de una sigla (para mostrarlo debajo en las sugerencias)
+function nombreDeSigla(v){
+  const k = norm(v); if (!k) return '';
+  const atajo = (ATAJOS.Escuelas || {})[k]; if (atajo) return atajo;
+  return Object.keys(SIGLAS_ESCUELAS).find(n => norm(SIGLAS_ESCUELAS[n].split(' / ')[0]) === k) || '';
+}
 const activa = t => t.estado !== 'CANCELADA';
 function proximaToma(){ const hoy = hoyISO(); return tomas().find(t => activa(t) && t.fecha >= hoy) || null; }
 const quien = t => [t.escuela, t.carrera].filter(Boolean).join(' ');
@@ -2560,7 +2612,7 @@ function vToma(){
     ${canc ? `<div class="warnbar" style="margin:0 0 14px">Esta toma está <b>cancelada</b>: no lleva número ni avisa. Toca <b>Reactivar toma</b> para volver a contarla.</div>` : ''}
     ${campoFechaToma('fecha', 'Fecha de la toma', true)}
     ${campo('jardin', 'Jardín / lugar', `<input class="in may" id="t-jardin" data-tv="jardin" data-sug="jardin" value="${esc(v.jardin || '')}" placeholder="Ej. Casa Lago" autocomplete="off" aria-autocomplete="list" aria-expanded="false">`)}
-    ${campo('escuela', 'Escuela', `<input class="in may" id="t-escuela" data-tv="escuela" data-sug="escuelaT" value="${esc(v.escuela || '')}" placeholder="Escribe o elige (ej. UNACH)" autocomplete="off" aria-autocomplete="list" aria-expanded="false"><div class="emsg">Escribe la escuela o la carrera.</div>`)}
+    ${campo('escuela', 'Escuela', `<input class="in may" id="t-escuela" data-tv="escuela" data-sug="escuelaT" value="${esc(v.escuela || '')}" placeholder="Nombre o sigla (ej. Autónoma de Chiapas o UNACH)" autocomplete="off" aria-autocomplete="list" aria-expanded="false"><div class="hint" style="margin-top:6px">Se guarda solo la sigla, para que no quede tan largo.</div><div class="emsg">Escribe la escuela o la carrera.</div>`)}
     ${campo('carrera', 'Carrera o grupo', `<input class="in may" id="t-carrera" data-tv="carrera" data-sug="carreraT" value="${esc(v.carrera || '')}" placeholder="Escribe o elige (ej. Medicina A)" autocomplete="off" aria-autocomplete="list" aria-expanded="false">`)}
     ${campo('alumnos', 'Alumnos', `<input class="in" id="t-alumnos" data-tv="alumnos" inputmode="numeric" value="${esc(v.alumnos || '')}" placeholder="Opcional" autocomplete="off" style="max-width:160px">`)}
     ${campo('telefono', 'Teléfono del grupo', `<input class="in" id="t-telefono" data-tv="telefono" type="tel" inputmode="tel" value="${esc(v.telefono || '')}" placeholder="10 dígitos (opcional)" autocomplete="off"><div id="t-telbtns">${telBtnsHTML()}</div><div class="emsg">El teléfono debe tener 10 números.</div>`)}
@@ -2602,7 +2654,7 @@ async function guardarToma(cambio, como, aviso){
   if (malos.length && S.vista !== 'toma') { toast('A esta toma le falta la fecha o la escuela, o el teléfono no tiene 10 dígitos. Ábrela con «Editar toma» para corregirla.', 6000); return; }
   if (!marcarMalos(malos)) return;
   if (S.via === 'pin' && verSrv() && verSrv() < 14) { errorToma('Para guardar tomas con PIN falta pegar el Code.gs nuevo (versión 14) en Apps Script. Ver LEEME.'); return; }
-  const datos = {id:t ? t.id : uid(), fecha, jardin:may(v.jardin), escuela:may(v.escuela), carrera:may(v.carrera), alumnos:String(v.alumnos || '').replace(/\D/g, ''),
+  const datos = {id:t ? t.id : uid(), fecha, jardin:may(v.jardin), escuela:may(siglaEscuela(v.escuela)), carrera:may(v.carrera), alumnos:String(v.alumnos || '').replace(/\D/g, ''),
     telefono:tel, gala:normFecha(v.gala), papeles:normFecha(v.papeles), quema:normFecha(v.quema),
     estado:ESTADOS_TOMA.includes(v.estado) ? v.estado : 'CONFIRMADA', notas:clean(v.notas).toUpperCase(), creada:t ? t.creada : ahoraTexto()};
   // Si cambió la fecha (con Reagendar o en el formulario): queda REAGENDADA y la fecha anterior va a las notas
@@ -2992,6 +3044,7 @@ function vAjustes(){
       <div class="perfil"><span class="logo"><img src="${LOGO}" alt="" width="52" height="52"></span><div style="min-width:0"><b>${esc(negocio())}</b><small>${esc(S.via === 'google' ? (S.correo || 'Cuenta de Google') : 'Entraste con PIN')}</small></div></div>
     </section>
     <div class="sheet">
+      ${tuNombreHTML()}
       <h3 class="secc">${ico('persona', 22)}Cuenta</h3>
       ${safeUrl(S.info.libro) ? `<div class="hojab"><span class="hi">${ico('sheet', 22)}</span><div class="hx"><small>Hoja de cálculo</small><b>${esc(NOMBRE_HOJA)}</b></div><button class="btn mini" data-act="abrir-url" data-u="${esc(S.info.libro)}">Abrir</button></div>` : ''}
       ${S.via === 'google' ? `<div class="f"><label for="otraHoja">Usar otra hoja</label><input class="in" id="otraHoja" type="url" placeholder="Pega el link de Google Sheets"><div class="hint" style="margin-top:7px">Déjalo vacío para seguir usando la actual.</div></div>` : ''}
@@ -3000,7 +3053,7 @@ function vAjustes(){
       <div class="divi"></div>
       <h3 class="secc">${ico('maletin', 22)}Negocio</h3>
       <div class="f"><label for="aNeg">Nombre del negocio</label><input class="in" id="aNeg" value="${esc(ajusteAdm('nombre'))}"></div>
-      <div class="f"><label for="aPin">PIN del panel</label><input class="in" id="aPin" inputmode="numeric" maxlength="8" value="${esc(ajusteAdm('pin'))}" style="letter-spacing:3px"></div>
+      <div class="f"><label for="aPin">PIN del panel</label><input class="in" id="aPin" inputmode="numeric" maxlength="8" value="${esc(ajusteAdm('pin'))}" style="letter-spacing:3px">${ajusteAdm('pin') && problemaPin(ajusteAdm('pin')) ? '<div class="warnbar" style="margin:8px 0 0">Tu PIN es corto o fácil de adivinar. Por seguridad cámbialo por uno de <b>6 a 8 números</b> que no sean seguidos ni repetidos.</div>' : '<div class="hint" style="margin-top:7px">De 6 a 8 números, que no sean seguidos ni repetidos.</div>'}</div>
       <div class="f"><label for="aLinkT">Link de textos predeterminados <span class="opt">(opcional)</span></label><input class="in" id="aLinkT" type="url" value="${esc(ajusteAdm('link de textos'))}"><div class="hint" id="estadoTextos" style="margin-top:8px"></div></div>
       <div class="f"><div class="lbl2"><label for="aLinkC">Link para clientes (QR)</label><button data-act="qr">Ver mi QR</button></div><input class="in" id="aLinkC" type="url" placeholder="https://…github.io/registros-pixelarte/" value="${esc(ajusteAdm('link para clientes'))}"></div>
       <div class="divi"></div>
@@ -3041,6 +3094,7 @@ function aplicarDatos(j, fresco){
   if (S.via === 'pin') S.info = Object.assign({}, S.info, {libro:j.libro || S.info.libro, carpeta:j.carpeta || S.info.carpeta, version:j.version || S.info.version, drive:('drive' in j) ? !!j.drive : S.info.drive});
   if (j.cambios) S.cambios = j.cambios;
   S.yaCargo = true;
+  if (fresco) { revisarNovedades(j.historial); pedirNombreAlEntrar(); } else if (Array.isArray(j.historial)) S.historial = j.historial;
   if (fresco) { ultimaCarga = Date.now(); guardarDatosCache(j); setTimeout(prepararTextos, 5000); asegurarClaveAvisos(); setTimeout(() => { try { revisarHojaGrupos(); } catch(e){} }, 0); }
   programarAvisosAPK();
   if (S.abrirCitas && S.via) { S.abrirCitas = false; setTimeout(() => { if (S.via) ir('admin', 'citas'); }, 0); }
@@ -3134,6 +3188,7 @@ async function borrarPorEstado(estado){
   const nombre = estado === 'Listo' ? 'listos' : 'entregados';
   const nArch = lista.reduce((a, r) => a + r.archivos.length, 0);
   if (!(await confirmar(`¿Eliminar los ${lista.length} ${nombre}?`, `Se borran de la hoja${nArch ? ` y se eliminan ${nArch} fotos/archivos de Drive` : ''}. No se puede deshacer.`, 'Eliminar todos'))) return;
+  try { await asegurarNombre(); } catch(e) { toast(e.message, 5000); return; }
   modalProgreso(`Eliminando ${lista.length} ${nombre}…`);
   let hechos = 0;
   try {
@@ -3146,10 +3201,11 @@ async function borrarPorEstado(estado){
       }
     } else {
       for (const r of lista) {
-        try { notarPapelera(await api({accion:'eliminar', hoja:r.hoja, id:r.id, fila:r.fila, folio:r.folio})); }
+        try { notarPapelera(await api({accion:'eliminar', hoja:r.hoja, id:r.id, fila:r.fila, folio:r.folio, auto:true})); }
         catch(e){ if (!(r.id && /No encontré ese registro/i.test(e.message || ''))) throw e; }
         progreso(++hechos, lista.length, `${hechos} de ${lista.length} eliminados`);
       }
+      if (hechos) anotarExtra(`Eliminó ${hechos === 1 ? '1 registro' : hechos + ' registros'} «${estado}»`, 'Registros');   // uno solo en el historial (no uno por registro)
     }
     lista.forEach(r => S.borrando.set(claveRec(r), Date.now()));
     setTimeout(() => lista.forEach(r => S.borrando.delete(claveRec(r))), 120000);
@@ -3264,7 +3320,8 @@ function credAdmin(){
   if (!SCRIPT_OK) { toast('Falta el link del servidor en config.js.'); return null; }
   const cred = S.via === 'pin' ? {pin:S.pin} : {clave:String(ajusteAdm('clave de avisos') || '')};
   if (!cred.pin && cred.clave.length < 20) { toast('Abre la app una vez con el PIN o espera unos segundos e inténtalo otra vez.', 5000); return null; }
-  return cred;
+  if (!miNombre()) { pedirNombre('Antes de hacer cambios, escribe tu nombre. Así el equipo sabe quién hizo cada cambio.').then(v => { if (v) toast('Listo. Vuelve a tocar el botón.'); }); return null; }
+  return Object.assign(cred, {autor:miNombre(), disp:DISP});
 }
 function renombrarGrupo(){
   const g = grupoPorClave(S.grupoSel); if (!g) return;
@@ -3287,7 +3344,8 @@ async function guardarNombreGrupo(quitar){
   if (b) { b.disabled = true; b.innerHTML = '<span class="spin"></span>Guardando…'; }
   S.bloqueado = true;
   try {
-    await srvPost('nombreGrupo', Object.assign({grupo:g.clave, nombre, grado:g.grado, escuela:g.escuela, carrera:g.carrera}, cred));
+    await srvPost('nombreGrupo', Object.assign({grupo:g.clave, nombre, grado:g.grado, escuela:g.escuela, carrera:g.carrera,
+      detalle:nombre ? `Le puso el nombre «${nombre}» al grupo ${g.carrera} ${g.grado} (${g.escuela})` : `Le quitó el nombre al grupo ${g.carrera} ${g.grado} (${g.escuela})`}, cred));
     aliasPend.set(g.clave, {nombre, t:Date.now()});
     if (!S.alias) S.alias = new Map();
     if (nombre) S.alias.set(g.clave, nombre); else S.alias.delete(g.clave);
@@ -3462,7 +3520,7 @@ async function eliminarGrupo(k){
   if (!(await confirmar('¿Eliminar el grupo?', `Se borran ${n === 1 ? 'el registro' : `los ${n} registros`} de ${quien}${arch ? `, sus ${arch === 1 ? 'foto o archivo' : arch + ' fotos y archivos'}` : ''} y su carpeta de Drive completa (se va a la papelera de Drive). Desde la app no se puede deshacer.`, 'Eliminar grupo'))) return;
   modalProgreso('Eliminando el grupo…'); progreso(1, 3, 'Borrando sus registros y su carpeta de Drive…');
   try {
-    const r = await srvPost('eliminarGrupo', Object.assign({grupo:g.clave}, cred));
+    const r = await srvPost('eliminarGrupo', Object.assign({grupo:g.clave, detalle:`Eliminó el grupo ${quien} con ${n === 1 ? '1 registro' : n + ' registros'}`}, cred));
     const recs = g.recs.slice();
     recs.forEach(x => S.borrando.set(claveRec(x), Date.now()));
     setTimeout(() => recs.forEach(x => S.borrando.delete(claveRec(x))), 120000);
@@ -3697,7 +3755,7 @@ async function guardarCita(){
   if (otra && !(await confirmar('Ya hay una cita a esa hora', `${otra.nombre} tiene cita ${diaCita(otra.fecha).toLowerCase()} a las ${conPunto(horaBonita(otra.hora))} ¿Agendar de todos modos?`, 'Agendar'))) return;
   S.citaGuardando = true; S.citaErr = ''; render();
   try {
-    const res = (S.modo === 'admin' && S.via) ? await api({accion:'agendar', cita}) : await srvPost('agendar', {pin:S.citaPin, cita});
+    const res = (S.modo === 'admin' && S.via) ? await api({accion:'agendar', cita}) : await srvPost('agendar', {pin:S.citaPin, cita, autor:miNombre(), disp:DISP, detalle:describirCambio({accion:'agendar', cita})});
     if (S.modo !== 'admin') S.citaPinT = Date.now();
     const g = Object.assign({estado:'Agendada', folio:''}, cita, {id:(res && res.id) || cita.id});
     if (S.via) {
@@ -3945,7 +4003,9 @@ function programarAvisosAPK(){
   const clave = String(ajusteAdm('clave de avisos') || ''), hoy = hoyISO();
   const citas = S.citas.filter(c => c.estado === 'Agendada' && c.fecha >= hoy && c.hora).map(c => ({id:c.id, fecha:c.fecha, hora:c.hora, nombre:c.nombre, tipo:tipoDe(c)}));
   const eventos = eventosTomas(hoy, sumarDiasISO(hoy, 14)).slice(0, 120).map(e => ({id:e.id, fecha:e.fecha, tipo:e.tipo, texto:quien(e.toma) + (e.tipo === 'Toma' && e.toma.jardin ? ', ' + e.toma.jardin : '')}));
-  const datos = JSON.stringify({script:SCRIPT_OK ? SCRIPT : '', clave:clave.length >= 20 ? clave : '', zona:'America/Mexico_City', citas, eventos});
+  // v17: con el celular (disp) y tus preferencias, el APK avisa de cambios del equipo aunque la app esté cerrada
+  const datos = JSON.stringify({script:SCRIPT_OK ? SCRIPT : '', clave:clave.length >= 20 ? clave : '', zona:'America/Mexico_City', citas, eventos,
+    disp:DISP, avisosCambios:avisosActivos(), avisosRegistros:avisosDeRegistros()});
   if (datos === ultimosAvisos) return;
   ultimosAvisos = datos;
   try { PUENTE.programarAvisos(datos); } catch(e){}
@@ -3961,13 +4021,19 @@ function asegurarClaveAvisos(){
   creandoClave = true;
   const a = new Uint8Array(16); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => { a[i] = Math.random() * 256; });
   const clave = Array.from(a, x => x.toString(16).padStart(2, '0')).join('');
-  api({accion:'ajuste', clave:'Clave de avisos (no cambiar)', valor:clave}).then(() => {
+  api({accion:'ajuste', clave:'Clave de avisos (no cambiar)', valor:clave, auto:true}).then(() => {
     const r = S.ajustes.find(x => /^clave de avisos/i.test(x[0])); if (r) r[1] = clave; else S.ajustes.push(['Clave de avisos (no cambiar)', clave]);
     programarAvisosAPK();
   }).catch(() => {}).then(() => { creandoClave = false; });
 }
 // Al tocar un recordatorio, el APK abre la agenda
 window.paAbrir = function(vista){
+  // v17: al tocar el aviso de un cambio se abre Ajustes en el historial
+  if (vista === 'historial') {
+    const verlo = () => { ir('admin', 'ajustes'); setTimeout(() => { const h = $('#histLista'); if (h) h.scrollIntoView({block:'center', behavior:'smooth'}); }, 350); };
+    if (S.via && S.yaCargo) { if ($('#modal-root').classList.contains('on') && !S.bloqueado) closeModal(); verlo(); }
+    return;
+  }
   if (vista === 'tomas') {
     S.tomasF = 'eventos';
     if (S.via && S.yaCargo) { $('#modal-root').classList.contains('on') && !S.bloqueado && closeModal(); ir('admin', 'tomas'); }
@@ -4654,17 +4720,178 @@ async function prepararTextos(){
   finally { textosPrep = false; }
 }
 
+/* ---------------- v17: quién hizo cada cambio (historial) y avisos de cambios ----------------
+   Cada persona escribe su nombre en Ajustes (se guarda en su celular). Cada cambio que hace en el panel llega al
+   servidor con su nombre y una descripción («Cambió la fecha de toma (lun 14 dic → mar 15 dic) de la toma de UNACH…»),
+   queda en la pestaña «Historial» de la hoja y a los demás celulares les llega un aviso. */
+const DISP = (() => { let d = LS.get('disp'); if (!d) { d = uid(); LS.set('disp', d); } return d; })();   // este celular
+function miNombre(){ return clean(LS.get('autor') || '').slice(0, 40); }
+function avisosActivos(){ return LS.get('avisosCambios') !== '0'; }
+function avisosDeRegistros(){ return LS.get('avisosRegistros') === '1'; }
+let nombreRes = null, nombrePedido = false;
+function pedirNombre(motivo){
+  return new Promise(res => {
+    if (nombreRes) { const r = nombreRes; nombreRes = null; r(''); }
+    modal(`<h3>¿Cómo te llamas?</h3><p class="small" style="margin-top:-6px">${esc(motivo || 'Tu nombre se guarda en este celular y aparece en el historial cuando haces un cambio (por ejemplo: «Andrés cambió la fecha de la toma»).')}</p>
+      <div class="f"><label for="miNom">Tu nombre</label><input class="in" id="miNom" maxlength="40" autocomplete="name" placeholder="Ej. Andrés" value="${esc(miNombre())}"></div>
+      <div class="errmini" id="miNomErr"></div>
+      <div class="actions"><button class="btn ghost" data-act="cerrar-modal">Ahora no</button><button class="btn primary" data-act="nombre-ok" style="flex:1">Guardar</button></div>`);
+    nombreRes = res;
+    setTimeout(() => { const i = $('#miNom'); if (i) i.focus(); }, 80);
+  });
+}
+function nombreValido(v){ return clean(v).length >= 2; }
+function guardarMiNombre(v){ v = clean(v).slice(0, 40); LS.set('autor', v); const i = $('#aAutor'); if (i) i.value = v; const w = $('#avisoAutor'); if (w) w.remove(); return v; }
+function okNombre(){
+  const v = clean(($('#miNom') || {}).value);
+  if (!nombreValido(v)) { const e = $('#miNomErr'); if (e) e.textContent = 'Escribe tu nombre (mínimo 2 letras).'; return; }
+  guardarMiNombre(v);
+  const r = nombreRes; nombreRes = null; closeModal(); if (r) r(miNombre());
+  toast(`Listo, ${miNombre()}. Tus cambios quedarán con tu nombre.`);
+}
+async function asegurarNombre(){
+  if (miNombre()) return miNombre();
+  const v = await pedirNombre('Antes de guardar cambios, escribe tu nombre. Así el equipo sabe quién hizo cada cambio.');
+  if (!v) throw new Error('Para guardar cambios escribe tu nombre (Ajustes → Tu nombre).');
+  return v;
+}
+// Al entrar al panel sin nombre: se pide una vez (también se puede poner en Ajustes)
+function pedirNombreAlEntrar(){
+  if (nombrePedido || miNombre() || S.modo !== 'admin' || !S.via) return;
+  nombrePedido = true;
+  setTimeout(() => { if (!miNombre() && S.via && !$('#modal-root').classList.contains('on')) pedirNombre(); }, 900);
+}
+
+const unirY = l => l.length < 2 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1];
+const corto = (v, n) => { v = clean(v); n = n || 40; return v.length > n ? v.slice(0, n - 1) + '…' : v; };
+const CAMPOS_TOMA_TXT = [['fecha', 'la fecha de toma'], ['jardin', 'el jardín'], ['escuela', 'la escuela'], ['carrera', 'la carrera o grupo'], ['alumnos', 'los alumnos'],
+  ['telefono', 'el teléfono'], ['gala', 'la noche de gala'], ['papeles', 'la entrega de papeles'], ['quema', 'la quema'], ['estado', 'el estado'], ['notas', 'las notas']];
+// Texto del historial para cada cambio, con lo que había antes (se calcula ANTES de guardar)
+function describirCambio(b){
+  try {
+    const rec = () => S.recs.find(x => x.hoja === b.hoja && (b.id ? x.id === b.id : (x.folio === b.folio && x.fila === b.fila)));
+    const deRec = r => r ? `${r.nombre} (folio ${r.folio}, ${estilo(r.hoja).nombre})` : `el registro${b.folio ? ' folio ' + b.folio : ''}`;
+    const fc = f => f ? fechaCortaToma(f) : 'pendiente';
+    switch (b.accion) {
+      case 'estado': { const r = rec(); return `Marcó como «${b.estado}» a ${deRec(r)}${r && r.estado && r.estado !== b.estado ? ` (antes: ${r.estado})` : ''}`; }
+      case 'eliminar': return `Eliminó el registro de ${deRec(rec())}`;
+      case 'eliminarEstado': return `Eliminó los registros «${b.estado}»`;
+      case 'ajuste': return /^pin/i.test(b.clave) ? 'Cambió el PIN del panel' : `Cambió «${String(b.clave).split(' (')[0]}» a «${corto(b.valor, 60)}»`;
+      case 'listas': return 'Actualizó las listas (escuelas, carreras…)';
+      case 'agendar': {
+        const c = b.cita || {}, a = (S.citas || []).find(x => x.id === c.id), cuando = `${fc(c.fecha)} a las ${c.hora}`;
+        if (!a) return `Agendó la cita de ${c.nombre} para el ${cuando}`;
+        if (a.fecha !== c.fecha || a.hora !== c.hora) return `Cambió la cita de ${c.nombre}: ${fc(a.fecha)} ${a.hora} → ${cuando}`;
+        return `Editó los datos de la cita de ${c.nombre} (${cuando})`;
+      }
+      case 'citaEstado': { const a = (S.citas || []).find(x => x.id === b.id); return `Marcó la cita de ${a ? a.nombre : 'un cliente'}${a ? ` (${fc(a.fecha)} ${a.hora})` : ''} como «${b.estado}»`; }
+      case 'citaEliminar': { const a = (S.citas || []).find(x => x.id === b.id); return a ? `Eliminó la cita de ${a.nombre} (${fc(a.fecha)} ${a.hora})` : 'Eliminó una cita'; }
+      case 'guardarToma': {
+        const t = b.toma || {}, a = S.tomas.find(x => x.id === t.id), nom = quien(t) || 'una escuela';
+        if (!a) return `Agregó la toma de ${nom} para el ${fc(t.fecha)}`;
+        const val = (k, v) => ['fecha', 'gala', 'papeles', 'quema'].includes(k) ? fc(v) : (v ? corto(v, 30) : 'vacío');
+        const cambioFecha = clean(a.fecha) !== clean(t.fecha);
+        const dif = CAMPOS_TOMA_TXT.filter(([k]) => clean(a[k]) !== clean(t[k]) && !(k === 'notas' && cambioFecha))
+          .map(([k, txt]) => k === 'notas' ? 'las notas' : `${txt} (${val(k, a[k])} → ${val(k, t[k])})`);
+        return dif.length ? `Cambió ${unirY(dif)} de la toma de ${quien(a) || nom}` : '';
+      }
+      case 'eliminarToma': { const a = S.tomas.find(x => x.id === b.id); return a ? `Eliminó la toma de ${quien(a)} (${fc(a.fecha)})` : 'Eliminó una toma'; }
+    }
+  } catch(e){}
+  return '';
+}
+const SECCION_DE = {estado:'Registros', eliminar:'Registros', eliminarEstado:'Registros', ajuste:'Ajustes', listas:'Ajustes', agendar:'Citas', citaEstado:'Citas', citaEliminar:'Citas', guardarToma:'Tomas', eliminarToma:'Tomas'};
+// Con Google se escribe directo en la hoja: el cambio se le cuenta al servidor para el historial y los avisos
+function anotarGoogle(b){
+  const clave = String(ajusteAdm('clave de avisos') || '');
+  if (!SCRIPT_OK || clave.length < 20 || (verSrv() && verSrv() < 17)) return;
+  srvPost('historial', {clave, autor:b.autor || miNombre(), disp:DISP, detalle:b.detalle || describirCambio(b) || 'Hizo un cambio', seccion:SECCION_DE[b.accion] || 'Otros'}).catch(() => {});
+}
+// Una sola anotación para un cambio hecho por partes (por ejemplo, borrar muchos registros uno por uno)
+function anotarExtra(detalle, seccion){
+  if (!SCRIPT_OK || (verSrv() && verSrv() < 17)) return;
+  const cred = S.via === 'pin' ? {pin:S.pin} : {clave:String(ajusteAdm('clave de avisos') || '')};
+  if (!cred.pin && cred.clave.length < 20) return;
+  srvPost('historial', Object.assign({autor:miNombre(), disp:DISP, detalle, seccion}, cred)).catch(() => {});
+}
+
+// Avisos: cuando llegan cambios hechos en OTRO celular, se avisa (notificación del celular si se puede, y un aviso en la app)
+let historialVisto = Number(LS.get('histVisto') || 0);
+function revisarNovedades(lista){
+  if (!Array.isArray(lista)) return;
+  S.historial = lista;
+  if (S.vista === 'ajustes') pintarHistorial();
+  if (!lista.length) return;
+  const max = Math.max(...lista.map(h => Number(h.t) || 0));
+  if (!historialVisto) { historialVisto = max || Date.now(); LS.set('histVisto', String(historialVisto)); return; }   // primera vez: lo viejo no avisa
+  const nuevos = lista.filter(h => (Number(h.t) || 0) > historialVisto && h.d !== DISP && (h.s !== 'Registro nuevo' || avisosDeRegistros()));
+  if (max > historialVisto) { historialVisto = max; LS.set('histVisto', String(max)); }
+  if (!nuevos.length || !avisosActivos()) return;
+  nuevos.slice(0, 3).reverse().forEach(h => notificar(`${h.a || 'Alguien'} · ${h.s || 'Cambio'}`, h.x, h.id));
+  if (nuevos.length > 3) notificar('Pixel Arte', `Y ${nuevos.length - 3} cambios más. Míralos en Ajustes → Historial.`, 'mas');
+  const h = nuevos[0];
+  if (!(PUENTE && PUENTE.notificar)) toast(`🔔 ${h.a || 'Alguien'}: ${corto(h.x, 110)}${nuevos.length > 1 ? ` (+${nuevos.length - 1} más)` : ''}`, 6500);
+}
+function notificar(titulo, texto, tag){
+  if (PUENTE && PUENTE.notificar) { try { PUENTE.notificar(String(titulo), String(texto), String(tag || '')); return; } catch(e){} }
+  if (!EN_APK && 'Notification' in window && Notification.permission === 'granted') {
+    try { const n = new Notification(titulo, {body:texto, tag:'pa-' + (tag || Date.now()), icon:LOGO}); n.onclick = () => { try { window.focus(); n.close(); } catch(e){} }; } catch(e){}
+  }
+}
+function permisoNotifWeb(){
+  if (EN_APK || !('Notification' in window)) return;
+  Notification.requestPermission().then(p => { toast(p === 'granted' ? 'Listo: este navegador te avisará de los cambios.' : 'El navegador no dio permiso. Puedes activarlo en la configuración del sitio.', 5000); if (S.vista === 'ajustes') render(); }).catch(() => {});
+}
+function historialHTML(){
+  const l = S.historial || [];
+  if (!l.length) return `<p class="hint">${verSrv() && verSrv() < 17 ? 'Para ver el historial falta pegar el <b>Code.gs</b> nuevo (versión 17) en Apps Script. Ver LEEME.' : 'Todavía no hay cambios anotados. Aquí verás quién cambió qué.'}</p>`;
+  return `<div class="hist">${l.slice(0, 40).map(h => `<div class="hrow"><span class="hav">${esc(iniciales(h.a || '?'))}</span><div class="htx"><b>${esc(h.a || 'Sin nombre')}${h.d === DISP ? ' <span class="opt">(tú)</span>' : ''}</b><span>${esc(h.x)}</span><small>${esc(h.f || '')}${h.s ? ' · ' + esc(h.s) : ''}</small></div></div>`).join('')}</div>`;
+}
+function pintarHistorial(){ const el = $('#histLista'); if (el) el.innerHTML = historialHTML(); }
+function tuNombreHTML(){
+  const web = !EN_APK && 'Notification' in window && Notification.permission !== 'granted';
+  return `<h3 class="secc">${ico('user', 22)}Tú</h3>
+      ${miNombre() ? '' : `<div class="warnbar" id="avisoAutor" style="margin:0 0 12px">Falta tu nombre: es <b>obligatorio</b> para guardar cambios.</div>`}
+      <div class="f"><label for="aAutor">Tu nombre <span class="req">*</span></label><input class="in" id="aAutor" maxlength="40" autocomplete="name" placeholder="Ej. Andrés" value="${esc(miNombre())}"><div class="hint" style="margin-top:7px">Se guarda en este celular. Aparece en el historial cada vez que haces un cambio (por ejemplo: «Andrés cambió la fecha de la toma»).</div></div>
+      <button class="btn ghost block" data-act="guardar-autor">${ico('check', 20)}Guardar mi nombre</button>
+      <label class="chk"><input type="checkbox" id="aAvisos" ${avisosActivos() ? 'checked' : ''}><span>Avisarme cuando alguien del equipo haga un cambio</span></label>
+      <label class="chk"><input type="checkbox" id="aAvisosReg" ${avisosDeRegistros() ? 'checked' : ''}><span>También avisarme de cada registro nuevo de clientes</span></label>
+      ${web ? `<button class="btn ghost block" data-act="notif-web">${ico('bell', 20)}Permitir avisos en este navegador</button>` : ''}
+      ${EN_APK && !(PUENTE && PUENTE.notificar) ? '<div class="hint" style="margin:-4px 0 12px">Con la app abierta te avisamos aquí mismo. Para recibir avisos con la app cerrada, instala la versión nueva de la app (ver LEEME).</div>' : ''}
+      <h3 class="secc" style="margin-top:18px">${ico('renglones', 22)}Historial de cambios</h3>
+      <div id="histLista">${historialHTML()}</div>
+      ${safeUrl(S.info.libro) ? '<div class="hint" style="margin:8px 0 0">Todo el historial está en la pestaña «Historial» de tu hoja de cálculo.</div>' : ''}
+      <div class="divi"></div>`;
+}
+// PIN: los nuevos deben tener de 6 a 8 números y no ser fáciles de adivinar
+function pinDebil(v){
+  const s = String(v || '');
+  return /^(\d)\1+$/.test(s) || '01234567890123456789'.includes(s) || '98765432109876543210'.includes(s)
+    || ['112233', '121212', '123123', '123321', '159753', '147258', '102030', '696969', '131313', '202020'].includes(s);
+}
+function problemaPin(v){
+  if (!/^\d{6,8}$/.test(String(v || ''))) return 'El PIN nuevo debe tener de 6 a 8 números.';
+  if (pinDebil(v)) return 'Ese PIN es muy fácil de adivinar (números repetidos o seguidos). Elige otro.';
+  return '';
+}
+
 /* ---------------- Avisos rápidos de cambios: registros nuevos aparecen en segundos ---------------- */
 const SONDEO_MS = Number(window.__sondeoMs) || 12000;
 let sondeando = false;
+let ultimoUso = Date.now(), ultimoSondeo = 0;
+['pointerdown', 'keydown', 'scroll'].forEach(ev => addEventListener(ev, () => { ultimoUso = Date.now(); }, {passive:true, capture:true}));
 async function revisarCambios(){
   if (!puedeAutoCargar() || sondeando) return;
+  // v17: si nadie toca el celular en 10 minutos, se pregunta cada 45 s en lugar de cada 12 (menos carga con muchos usuarios)
+  if (Date.now() - ultimoUso > 600000 && Date.now() - ultimoSondeo < 45000) return;
+  ultimoSondeo = Date.now();
   const nuevo = SCRIPT_OK && (S.via === 'google' || (S.info.version || 0) >= 5);
   if (!nuevo) { if (Date.now() - ultimaCarga >= AUTO_MS) cargar(true); return; }
   sondeando = true;
   try {
     const r = await pedir(SCRIPT + '?accion=cambios', {}, 12000).then(srvLeer);
-    if (r.c && S.cambios && r.c !== S.cambios) { S.cambios = r.c; cargar(true); }
+    // v17: cada celular espera un momento distinto (0 a 2.5 s) para no pedir todos al mismo tiempo
+    if (r.c && S.cambios && r.c !== S.cambios) { S.cambios = r.c; setTimeout(() => cargar(true), Math.random() * 2500); }
     else { if (r.c && !S.cambios) S.cambios = r.c; if (Date.now() - ultimaCarga >= 180000) cargar(true); }   // repaso completo cada 3 min (cambios hechos a mano en la hoja)
   } catch(e) {}
   finally { sondeando = false; }
@@ -4673,7 +4900,7 @@ async function revisarCambios(){
 /* ---------------- Panel: acciones ---------------- */
 function modal(html, cls){ const root = $('#modal-root'); root.innerHTML = `<div class="mback${cls ? ' ' + cls : ''}" data-act="modal-bg"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`; root.className = 'on'; }
 let confirmRes = null;
-function closeModal(){ const root = $('#modal-root'); const full = root.classList.contains('full'); if (full) cerrandoVisor(); root.innerHTML = ''; root.className = ''; if (full) barras(); if (confirmRes) { const r = confirmRes; confirmRes = null; r(false); } }
+function closeModal(){ const root = $('#modal-root'); const full = root.classList.contains('full'); if (full) cerrandoVisor(); root.innerHTML = ''; root.className = ''; if (full) barras(); if (confirmRes) { const r = confirmRes; confirmRes = null; r(false); } if (nombreRes) { const r = nombreRes; nombreRes = null; r(''); } }
 function confirmar(titulo, msg, ok){ return new Promise(res => { modal(`<h3>${esc(titulo)}</h3><p>${esc(msg)}</p><div class="actions"><button class="btn ghost" data-act="cf-no">Cancelar</button><button class="btn danger" data-act="cf-si" style="flex:1">${esc(ok)}</button></div>`); confirmRes = res; }); }
 function exportar(){
   const rs = filtrados().slice().reverse();
@@ -4726,7 +4953,11 @@ async function guardarAjustes(){
       await cargar(true); aviso('Ahora uso la otra hoja'); S.vista = 'lista'; render(); return;
     }
     const pin = $('#aPin').value.trim(), linkC = $('#aLinkC').value.trim(), linkT = $('#aLinkT').value.trim();
-    if (!/^\d{4,8}$/.test(pin)) throw new Error('El PIN debe tener de 4 a 8 números.');
+    const autor = $('#aAutor') ? clean($('#aAutor').value) : miNombre();
+    if (!nombreValido(autor)) { const i = $('#aAutor'); if (i) { i.focus(); i.scrollIntoView({block:'center'}); } throw new Error('Escribe tu nombre (es obligatorio): así se sabe quién hace cada cambio.'); }
+    if (autor !== miNombre()) guardarMiNombre(autor);
+    // El PIN que ya tienes sigue sirviendo; si lo cambias, el nuevo debe ser seguro
+    if (pin !== String(ajusteAdm('pin') || '')) { const m = problemaPin(pin); if (m) throw new Error(m); }
     // Solo se revisa el link si cambió: así un link viejo que no es https no impide guardar otros ajustes
     if (linkC !== String(ajusteAdm('link para clientes') || '') && linkC && !/^https:\/\//.test(linkC)) throw new Error('El link para clientes debe empezar con https://');
     if (linkT !== String(ajusteAdm('link de textos') || '') && linkT && !/^https:\/\//.test(linkT)) throw new Error('El link de textos debe empezar con https://');
@@ -4788,7 +5019,7 @@ document.addEventListener('click', async e => {
     case 'login-google': entrarGoogle(); break;
     case 'login-pin': entrarPin(($('#pin') || {}).value || ''); break;
     case 'salir-panel': salirPanel(); break;
-    case 'reload': cargar(false); break;
+    case 'reload': S.leerFresco = true; cargar(false); break;
     case 'ajustes': if (S.vista !== 'ajustes') ir('admin', 'ajustes'); break;
     case 'qr': ir('admin', 'qr'); break;
     case 'atras': atras(); break;
@@ -4932,6 +5163,9 @@ document.addEventListener('click', async e => {
     case 'logout': if (await confirmar('¿Cerrar sesión?', 'Podrás volver a entrar cuando quieras.', 'Cerrar sesión')) cerrarSesion(); break;
     case 'cerrar-modal': case 'modal-bg': case 'cf-no': if (!S.bloqueado) closeModal(); break;
     case 'cf-si': { const r = confirmRes; confirmRes = null; closeModal(); if (r) r(true); break; }
+    case 'nombre-ok': okNombre(); break;
+    case 'guardar-autor': { const v = clean(($('#aAutor') || {}).value); if (!nombreValido(v)) { toast('Escribe tu nombre (mínimo 2 letras).'); break; } guardarMiNombre(v); toast(`Listo, ${v}. Tus cambios quedarán con tu nombre.`); break; }
+    case 'notif-web': permisoNotifWeb(); break;
   }
 });
 let buscaT = null;
@@ -4955,6 +5189,8 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target, id = t.dataset && t.dataset.bind;
+  if (t.id === 'aAvisos') { LS.set('avisosCambios', t.checked ? '1' : '0'); toast(t.checked ? 'Te avisaremos de los cambios del equipo.' : 'Ya no te avisaremos de los cambios.'); programarAvisosAPK(); return; }
+  if (t.id === 'aAvisosReg') { LS.set('avisosRegistros', t.checked ? '1' : '0'); programarAvisosAPK(); return; }
   if (t.dataset && t.dataset.tv) { cambioToma(t.dataset.tv, t); return; }
   if (t.id === 'ragFecha') { const f = normFecha(t.value), x = $('#ragTxt'); if (x) { x.textContent = f ? mayus1(fechaCortaToma(f)) : 'Elige la fecha nueva'; x.classList.toggle('sinelegir', !f); } return; }
   if (t.id === 'fexFecha') { const f = normFecha(t.value), x = $('#fexTxt'); if (x) { x.textContent = f ? mayus1(fechaCortaToma(f)) : 'Elige la fecha'; x.classList.toggle('sinelegir', !f); } const er = $('#fexErr'); if (er) er.textContent = ''; return; }
@@ -5003,7 +5239,9 @@ window.addEventListener('online', () => {
 
 // El panel se actualiza solo: cada minuto mientras lo ves y al volver a la app
 const AUTO_MS = Number(window.__autoRefreshMs) || 60000;
-function puedeAutoCargar(){ return document.visibilityState !== 'hidden' && S.modo === 'admin' && !!S.via && ['lista','detalle'].includes(S.vista) && navigator.onLine !== false && !cargaP; }
+// v17: también en Citas, Grupos, Tomas y Ajustes (así los avisos de cambios llegan en cualquier pantalla del panel)
+const VISTAS_AUTO = ['lista', 'detalle', 'citas', 'citaLista', 'cita', 'grupos', 'grupo', 'tomas', 'toma', 'ajustes'];
+function puedeAutoCargar(){ return document.visibilityState !== 'hidden' && S.modo === 'admin' && !!S.via && VISTAS_AUTO.includes(S.vista) && navigator.onLine !== false && !cargaP; }
 // Cada 12 segundos se pregunta al servidor si hubo cambios (es una consulta muy liviana); solo si los hay se recarga
 setInterval(revisarCambios, Math.min(SONDEO_MS, AUTO_MS));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { revisarCambios(); if (EN_APK && Date.now() - apkRevisada > 6 * 3600000) revisarApk(false); } });
