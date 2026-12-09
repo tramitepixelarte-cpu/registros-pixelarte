@@ -564,6 +564,12 @@ body.adm .vwrap{padding-top:calc(env(safe-area-inset-top) + 40px)}
 .tchip .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
 .tchip.on{background:var(--red);border-color:var(--red);color:#fff}
 .tchip.on .dot{box-shadow:0 0 0 2px #fff}
+/* v18: A. de ventas y ¿Usará toga? lado a lado (último apartado del formulario de tomas) */
+.vtfila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;margin-bottom:6px}
+.vtcol{min-width:0}
+.vttoga .tchips{flex-wrap:nowrap}
+.vttoga .tchip{min-width:58px;justify-content:center;min-height:50px}
+.hint.vthint{margin:0 0 18px}
 .f label.cuando,.cuando{position:relative;display:flex;align-items:center;gap:11px;cursor:pointer;color:var(--ink);margin:0;font-size:16px;letter-spacing:0;text-transform:none}
 .cuando .ic{color:var(--red);flex:none}
 .cuando span{flex:1;min-width:0;font-weight:700}
@@ -824,6 +830,33 @@ textarea[data-lista-nombre]{font-size:15px;line-height:1.5}
   .qrbox{width:300px}
   .qprint{display:block;margin:14px 0 0;font-size:14px;color:var(--muted);word-break:break-all}
 }
+/* v18: calendario de tomas para imprimir. En pantalla no se ve; al imprimir sale solo él y se acomoda a la hoja elegida */
+#impTomas{display:none}
+@page tomas{margin:12mm 10mm 14mm;@bottom-right{content:"Página " counter(page) " de " counter(pages);font:8pt 'Plus Jakarta Sans',system-ui,sans-serif;color:#6e6866}}
+@media print{
+  html:has(body.imp-tomas){background:#fff!important}
+  body.imp-tomas{display:block!important;min-height:0!important;height:auto!important;overflow:visible!important;margin:0!important;padding:0!important;background:#fff!important}
+  body.imp-tomas > *:not(#impTomas){display:none!important}
+  body.imp-tomas #impTomas{display:block!important;page:tomas;color:#2a2424;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #impTomas .ianio + .ianio{break-before:page}
+  #impTomas .itab{width:100%;table-layout:fixed;border-collapse:collapse;font-size:9.5pt;line-height:1.25}
+  #impTomas thead{display:table-header-group}
+  #impTomas tr{break-inside:avoid}
+  #impTomas .ititulo th{text-align:left;padding:0 0 8pt;font-weight:400}
+  #impTomas .ititulo b{display:block;font-size:17pt;font-weight:800;color:#c71d1d;letter-spacing:.2pt}
+  #impTomas .ititulo span{display:block;font-size:9pt;color:#6e6866;margin-top:2pt}
+  #impTomas .icols th{background:#2a2424;color:#fff;font-size:7.5pt;font-weight:800;text-align:left;padding:5pt 5pt;letter-spacing:.2pt;white-space:nowrap;overflow:hidden}
+  #impTomas td{padding:4pt 5pt;border-bottom:.5pt solid #ebe3e1;vertical-align:top;overflow-wrap:break-word}
+  #impTomas .c{text-align:center}
+  #impTomas td.nw{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #impTomas .icols th.c{padding-left:2pt;padding-right:2pt;text-align:center}
+  #impTomas .inum{font-weight:800}
+  #impTomas tr.icebra td{background:#faf6f6}
+  #impTomas tr.imes{break-after:avoid}
+  #impTomas tr.imes td{background:#f6dada;padding:5pt 6pt;border-bottom:0}
+  #impTomas tr.imes b{color:#c71d1d;font-size:10.5pt;font-weight:800}
+  #impTomas tr.imes span{float:right;color:#6e6866;font-size:8.5pt;margin-top:1.5pt}
+}
 </style>
 </head>
 <body>
@@ -919,7 +952,7 @@ const SIGLAS_ESCUELAS = {"Centro de Actualización del Magisterio":"CAM","Centro
 const APP = 'Pixel Arte Registros';
 const NOMBRE_HOJA = 'Registros Pixel Arte';
 const NOMBRE_CARPETA = 'Pixel Arte - Registros';
-const SERVIDOR_MINIMO = 3, SERVIDOR_RECOMENDADO = 17;
+const SERVIDOR_MINIMO = 3, SERVIDOR_RECOMENDADO = 18;
 const LOGO = 'data:image/png;base64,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';   // logo del negocio (va dentro de este archivo)
 const CLIENT_ID_FIJO = String((window.PIXEL_ARTE && window.PIXEL_ARTE.clientId) || '').trim();
 // Única cuenta de Google que puede abrir el panel (se puede cambiar en config.js con  correo: '...').
@@ -1007,7 +1040,16 @@ let toastT = null;
 function toast(msg, ms){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2800); }
 function aviso(msg){ if (PUENTE && PUENTE.aviso) { try { PUENTE.aviso(msg); return; } catch(e){} } toast(msg); }
 function abrir(url){ if (!url) return; if (PUENTE && PUENTE.abrir) { try { PUENTE.abrir(url); return; } catch(e){} } window.open(url, '_blank', 'noopener'); }
-function imprimir(){ if (PUENTE && PUENTE.imprimir) { PUENTE.imprimir(); return; } window.print(); }
+// modo 'tomas': se imprime solo el calendario de tomas (#impTomas). Sin modo: la pantalla (el QR).
+// La clase solo cambia lo que sale impreso (en pantalla no se nota). En la app se deja puesta: el panel de impresión
+// vuelve a dibujar la hoja cada vez que cambias el tamaño de hoja, y debe seguir saliendo el calendario.
+function imprimir(modo){
+  document.body.classList.toggle('imp-tomas', modo === 'tomas');
+  if (PUENTE && PUENTE.imprimir) { PUENTE.imprimir(); return; }
+  window.print();
+  // En la compu: en cuanto vuelves a usar la página, Ctrl+P vuelve a imprimir la pantalla
+  if (modo === 'tomas') document.addEventListener('pointerdown', () => document.body.classList.remove('imp-tomas'), {once:true});
+}
 function b64DeTexto(s){ return btoa(unescape(encodeURIComponent(s))); }
 function guardarArchivo(nombre, mime, base64){
   if (PUENTE && PUENTE.guardarArchivo) { PUENTE.guardarArchivo(nombre, mime, base64); return; }
@@ -1653,7 +1695,7 @@ function opcionesLista(nombreLista){
 }
 function valorFinal(id){
   const d = CAMPOS[id], v = S.val[id];
-  if (d.tipo === 'lista') return canonico(d.lista, v);
+  if (d.tipo === 'lista') return d.lista === 'Escuelas' ? escuelaGuardar(v) : canonico(d.lista, v);
   if (d.tipo === 'fecha') return normFecha(v);
   if (d.tipo === 'hora') return normHora(v);
   if (d.tipo === 'telefono') return String(v || '').replace(/\D/g, '');
@@ -2026,7 +2068,7 @@ function procesar(raw){
       // Texto para buscar, sin acentos ni mayúsculas (se calcula una vez, no en cada letra que escribes)
       r.grupo = datosGrupo(tb.nombre, v.Escuela, v.Carrera, v['Grado y grupo']);
       r.carpetaGrupo = /^https:\/\//.test(v['Carpeta del grupo'] || '') ? v['Carpeta del grupo'] : '';
-      r.busca = norm(r.folio + ' #' + r.folio + ' ' + estilo(tb.nombre).nombre + ' ' + otros.map(h => v[h]).join(' ') + (r.grupo ? ' ' + r.grupo.grado : ''));
+      r.busca = norm(r.folio + ' #' + r.folio + ' ' + estilo(tb.nombre).nombre + ' ' + otros.map(h => v[h]).join(' ') + (r.grupo ? ' ' + r.grupo.grado : '') + (v.Escuela ? ' ' + buscaEscuela(v.Escuela) : ''));
       recs.push(r);
     }
   });
@@ -2261,10 +2303,12 @@ let sugEl = null, sugInput = null, sugSel = -1, sugCierre = 0;
 function itemsSugerencia(el){
   const items = [], vistos = new Set();
   const add = (v, sub, alias) => { const t = clean(v), k = norm(t); if (!t || vistos.has(k)) return; vistos.add(k); items.push({v:t, sub:sub || '', alias:alias || ''}); };
-  const escuelas = () => lista('Escuelas').forEach(o => add(o, SIGLAS_ESCUELAS[o] || '', SIGLAS_ESCUELAS[o] || ''));
+  // v18: cada escuela sale con lo que se guarda (su sigla) en grande y abajo su nombre completo; se encuentra por cualquiera de los dos
+  const escuelas = () => lista('Escuelas').forEach(o => { const v = escuelaGuardar(o), sg = SIGLAS_ESCUELAS[nombreConSigla(o)] || ''; add(v, v !== o ? o : sg, [o, sg].join(' ')); });
   if (el.dataset.lista) { if (el.dataset.lista === 'Escuelas') escuelas(); else lista(el.dataset.lista).forEach(o => add(o)); return items; }
   const f = el.dataset.sug;
   if (f === 'jardin') unicos(S.tomas.map(t => t.jardin)).forEach(x => add(x, 'Ya lo usaste'));
+  if (f === 'venta') { unicos(S.tomas.map(t => t.venta)).forEach(x => add(x, 'Ya lo usaste')); if (miNombre()) add(miNombre().toUpperCase(), 'Tú'); }
   if (f === 'escuelaT') {
     // v17: cada escuela sale con su sigla (lo que se guarda) y abajo su nombre completo. Se encuentra escribiendo
     // cualquiera de los dos: «unach», «autónoma de chiapas», «tec tuxtla»…
@@ -2275,11 +2319,11 @@ function itemsSugerencia(el){
   }
   if (f === 'carreraT') {
     // Grupos ya registrados de esa escuela (los mismos de la sección Grupos), lo ya capturado y la lista de carreras
-    const ke = norm(canonico('Escuelas', S.tomaVal.escuela || ''));
-    if (ke) grupos().filter(g => norm(canonico('Escuelas', g.escuela)) === ke)
+    const ke = claveEscuela(S.tomaVal.escuela || '');
+    if (ke) grupos().filter(g => claveEscuela(g.escuelaRaw || g.escuela) === ke)
       .forEach(g => add(`${g.carrera} ${g.grado}`, `Grupo registrado · ${g.personas === 1 ? '1 alumno' : g.personas + ' alumnos'}`));
     // de tus tomas: si ya hay escuela, solo las de esa escuela
-    unicos(S.tomas.filter(t => !ke || norm(canonico('Escuelas', t.escuela)) === ke).map(t => t.carrera)).forEach(x => add(x, 'En tus tomas'));
+    unicos(S.tomas.filter(t => !ke || claveEscuela(t.escuela) === ke).map(t => t.carrera)).forEach(x => add(x, 'En tus tomas'));
     lista('Carreras').forEach(o => add(o));
   }
   return items;
@@ -2359,7 +2403,13 @@ document.addEventListener('keydown', e => {
    Se guardan en la pestaña "Tomas" de la misma hoja (con PIN por el servidor, con Google directo a la hoja).
    El N° no se guarda: se calcula ordenando por fecha; las canceladas no llevan número ni cuentan. */
 const ESTADOS_TOMA = ['CONFIRMADA', 'POR CONFIRMAR', 'REAGENDADA', 'CANCELADA'];
-const COLS_TOMAS = ['ID', 'Fecha', 'Jardín', 'Escuela', 'Carrera', 'Alumnos', 'Teléfono', 'Noche de gala', 'Entrega de papeles', 'Quema', 'Estado', 'Notas', 'Creada'];
+// v18: «A. de ventas» (quién hizo la venta o armó el trato) y «Toga» (SÍ / NO / vacío si no se ha elegido)
+const COLS_TOMAS = ['ID', 'Fecha', 'Jardín', 'Escuela', 'Carrera', 'Alumnos', 'Teléfono', 'Noche de gala', 'Entrega de papeles', 'Quema', 'Estado', 'Notas', 'A. de ventas', 'Toga', 'Creada'];
+const TOGA_OPC = ['SÍ', 'NO'];
+// «si», «sí», «Si», «S» → SÍ · «no», «N» → NO · lo demás → vacío
+const normToga = v => { const k = norm(v); return /^s/.test(k) ? 'SÍ' : /^n/.test(k) ? 'NO' : ''; };
+// Campos que se copian de una toma al formulario (lo de la hoja + lo nuevo de v18)
+const valoresToma = t => ({fecha:t.fecha, jardin:t.jardin, escuela:t.escuela, carrera:t.carrera, alumnos:t.alumnos, telefono:t.telefono, gala:t.gala, papeles:t.papeles, quema:t.quema, estado:t.estado, notas:t.notas, venta:t.venta || '', toga:t.toga || ''});
 // Cada año empieza en 1, menos 2026: sigue la numeración del calendario impreso (la primera toma cargada es la N° 85)
 const INICIO_TOMAS = {2026: 85};
 const FECHAS_TOMA = [['fecha', 'Toma'], ['gala', 'Noche de gala'], ['papeles', 'Entrega de papeles'], ['quema', 'Quema']];
@@ -2374,7 +2424,7 @@ function leerTomas(vals){
     return {id:g(f, 'ID'), fecha:normFecha(g(f, 'Fecha')), jardin:g(f, 'Jardín'), escuela:siglaEscuela(g(f, 'Escuela')).toUpperCase(), carrera:g(f, 'Carrera'),
       alumnos:g(f, 'Alumnos').replace(/\D/g, ''), telefono:g(f, 'Teléfono').replace(/\D/g, '').slice(-10),
       gala:normFecha(g(f, 'Noche de gala')), papeles:normFecha(g(f, 'Entrega de papeles')), quema:normFecha(g(f, 'Quema')),
-      estado:ESTADOS_TOMA.includes(est) ? est : 'CONFIRMADA', notas:g(f, 'Notas'), creada:g(f, 'Creada'), fila:i + 2};
+      estado:ESTADOS_TOMA.includes(est) ? est : 'CONFIRMADA', notas:g(f, 'Notas'), venta:g(f, 'A. de ventas').toUpperCase(), toga:normToga(g(f, 'Toga')), creada:g(f, 'Creada'), fila:i + 2};
   }).filter(t => t.id);
   // Lo que acabas de guardar o borrar en este celular se respeta 90 s, mientras llega la hoja
   const ahora = Date.now();
@@ -2404,7 +2454,17 @@ function tomas(){
 }
 const tomaPorId = id => S.tomas.find(t => t.id === id);
 // v17: escuela de una toma = su sigla («Universidad Autónoma de Chiapas», «UNACH» o «unach» → UNACH). Si no tiene sigla, queda el nombre.
-function siglaEscuela(v){
+// v18: se recuerda el resultado de cada escuela distinta (con miles de registros no se vuelve a calcular en cada uno)
+const memoEscuela = (() => {
+  let de = null; const m = new Map();
+  return (tipo, v, fn) => {
+    const l = lista('Escuelas'); if (l !== de) { m.clear(); de = l; }
+    const k = tipo + '|' + v; if (m.has(k)) return m.get(k);
+    const r = fn(v); if (m.size > 3000) m.clear(); m.set(k, r); return r;
+  };
+})();
+function siglaEscuela(v){ return memoEscuela('s', String(v == null ? '' : v), siglaEscuela_); }
+function siglaEscuela_(v){
   const t = clean(v); if (!t) return '';
   const c = canonico('Escuelas', t), k = norm(c);
   let sg = SIGLAS_ESCUELAS[c];
@@ -2416,6 +2476,53 @@ function nombreDeSigla(v){
   const k = norm(v); if (!k) return '';
   const atajo = (ATAJOS.Escuelas || {})[k]; if (atajo) return atajo;
   return Object.keys(SIGLAS_ESCUELAS).find(n => norm(SIGLAS_ESCUELAS[n].split(' / ')[0]) === k) || '';
+}
+/* v18: la escuela se guarda con su sigla en todo (registros, citas, grupos y tomas), se ve con su sigla y se busca
+   escribiendo la sigla o el nombre completo.
+   - Lo que ya estaba guardado con el nombre completo se ve con su sigla (no se reescribe la hoja).
+   - UACH y USM son siglas de dos escuelas distintas: esas se guardan con el nombre completo (se ven con la sigla).
+   - Con el servidor de antes (v17 o menos) se sigue guardando el nombre completo: así los alumnos nuevos no caen en
+     otro grupo mientras pegas el Code.gs nuevo. */
+const siglasActivas = () => !SCRIPT_OK || verSrv() >= 18;
+// Nombre de la lista de siglas que corresponde a lo escrito («UNACH», «unach» o el nombre completo); '' si no se conoce
+function nombreConSigla(v){
+  const t = clean(v); if (!t) return '';
+  const c = canonico('Escuelas', t);
+  if (SIGLAS_ESCUELAS[c]) return c;
+  const k = norm(c);
+  return Object.keys(SIGLAS_ESCUELAS).find(n => norm(n) === k) || '';
+}
+// Lo que se guarda en registros y citas
+function escuelaGuardar(v){
+  const t = clean(v); if (!t) return '';
+  const c = canonico('Escuelas', t);
+  if (!siglasActivas()) return c;
+  const nom = nombreConSigla(t), sg = nom ? SIGLAS_ESCUELAS[nom].split(' / ')[0].trim() : '';
+  return sg && (ATAJOS.Escuelas || {})[norm(sg)] === nom ? sg : c;
+}
+// Lo que se ve (en registros, citas, grupos, tablas…)
+const escuelaVer = v => siglaEscuela(v) || clean(v);
+// Nombre completo (para buscar y para mostrarlo debajo de la sigla)
+function escuelaCompleta(v){ return memoEscuela('c', String(v == null ? '' : v), escuelaCompleta_); }
+function escuelaCompleta_(v){
+  const t = clean(v); if (!t) return '';
+  const nom = nombreConSigla(t); if (nom) return nom;
+  const k = norm(t), largo = Object.keys(SIGLAS_ESCUELAS).find(n => k.startsWith(norm(n) + ' '));
+  return largo || nombreDeSigla(t) || t;
+}
+// Texto para buscar: lo escrito, su sigla y su nombre completo (con UACH o USM, los dos nombres)
+function buscaEscuela(v){ return memoEscuela('b', String(v == null ? '' : v), buscaEscuela_); }
+function buscaEscuela_(v){
+  const t = clean(v); if (!t) return '';
+  const sg = siglaEscuela(t), k = norm(sg);
+  const nombres = Object.keys(SIGLAS_ESCUELAS).filter(n => SIGLAS_ESCUELAS[n].split(' / ').some(x => norm(x) === k));
+  return [t, sg, escuelaCompleta(t)].concat(nombres).join(' ');
+}
+// Clave de la escuela para juntar grupos: «UNACH» y «Universidad Autónoma de Chiapas» son el mismo grupo.
+// Es la misma clave que ya tenían tus grupos (se calcula con el nombre completo). El servidor hace lo mismo.
+function claveEscuela(v){
+  const t = clean(v), nom = (ATAJOS.Escuelas || {})[norm(t)];
+  return claveTexto(nom || t);
 }
 const activa = t => t.estado !== 'CANCELADA';
 function proximaToma(){ const hoy = hoyISO(); return tomas().find(t => activa(t) && t.fecha >= hoy) || null; }
@@ -2472,7 +2579,7 @@ function vTomas(){
       ${S.error ? `<div class="errbar">${esc(S.error)}</div>` : ''}${avisoServidorTomas()}
       <div id="tomasAviso2">${avisoTomasHTML()}</div>
       <div class="seg">${[['tomas', 'Tomas'], ['eventos', 'Próximos eventos']].map(([k, t]) => `<button class="${f === k ? 'on' : ''}" data-act="tomas-f" data-v="${k}">${t}</button>`).join('')}</div>
-      <div class="tbar"><button class="tool sm" data-act="tomas-pdf">${ico('print', 18)}PDF para imprimir</button><button class="tool sm" data-act="tomas-excel">${ico('sheet', 18)}Excel</button></div>
+      <div class="tbar"><button class="tool sm" data-act="tomas-imprimir">${ico('print', 18)}Imprimir</button><button class="tool sm" data-act="tomas-excel">${ico('sheet', 18)}Excel</button></div>
       <p class="campana">${ico('bell', 18)}<span>${esc(textoAvisosTomas())}</span></p>
       ${f === 'eventos' ? eventosHTML() : listaTomasHTML(l, prox)}
     </div>`;
@@ -2514,7 +2621,7 @@ function tomaHTML(t, prox){
 function editarDesdeLista(id){
   const t = tomas().find(x => x.id === id); if (!t) return null;
   Object.assign(S, {tomaEdit:t, tomaGuardando:false, tomaErr:''});
-  S.tomaVal = {fecha:t.fecha, jardin:t.jardin, escuela:t.escuela, carrera:t.carrera, alumnos:t.alumnos, telefono:t.telefono, gala:t.gala, papeles:t.papeles, quema:t.quema, estado:t.estado, notas:t.notas};
+  S.tomaVal = valoresToma(t);
   return t;
 }
 // Tocar una toma: sale desde abajo el menú con sus datos y opciones (como el de tu otra app)
@@ -2523,7 +2630,8 @@ function menuToma(id){
   const tid = esc(t.id), tel = t.telefono, act = activa(t), sig = `<span class="msig">${ico('next', 18)}</span>`;
   const sub = [act ? (t.n ? 'N° ' + t.n : '') : 'CANCELADA', fechaCortaToma(t.fecha), t.jardin, t.alumnos ? alumnosTxt(t.alumnos) : ''].filter(Boolean).join(' · ');
   const fila = ([k, largo]) => `<button class="mi" data-act="tm-fecha" data-id="${tid}" data-k="${k}"><span class="mdot" style="--c:${COLOR_EVENTO[largo]}"><i></i></span><span class="mtx">${esc(largo)}: <span class="mval">${t[k] ? esc(fechaCortaToma(t[k])) : 'pendiente'}</span></span>${sig}</button>`;
-  modal(`<div class="mtit"><b>${esc(quien(t) || 'SIN ESCUELA')}</b><small>${esc(mayus1(sub))}</small>${t.notas ? `<small class="mnota">${esc(t.notas)}</small>` : ''}</div>
+  const vt = [t.venta ? 'A. de ventas: ' + t.venta : '', t.toga ? 'Toga: ' + (t.toga === 'SÍ' ? 'Sí' : 'No') : ''].filter(Boolean).join(' · ');
+  modal(`<div class="mtit"><b>${esc(quien(t) || 'SIN ESCUELA')}</b><small>${esc(mayus1(sub))}</small>${vt ? `<small>${esc(vt)}</small>` : ''}${t.notas ? `<small class="mnota">${esc(t.notas)}</small>` : ''}</div>
     <div class="menu lista">
       <button class="mi" data-act="tm-editar" data-id="${tid}">${ico('edit', 22)}Editar toma</button>
       ${tel ? `<button class="mi" data-act="abrir-url" data-u="https://wa.me/52${esc(tel)}">${ico('chat', 22)}<span class="mtx">WhatsApp <span class="mval">${esc(telBonito(tel))}</span></span></button>
@@ -2588,8 +2696,7 @@ function eventosHTML(){
 /* ---- Formulario: nueva toma o editar (con Reagendar, Cancelar toma y Eliminar) ---- */
 function abrirToma(t){
   Object.assign(S, {tomaEdit:t || null, tomaGuardando:false, tomaErr:''});
-  S.tomaVal = t ? {fecha:t.fecha, jardin:t.jardin, escuela:t.escuela, carrera:t.carrera, alumnos:t.alumnos, telefono:t.telefono, gala:t.gala, papeles:t.papeles, quema:t.quema, estado:t.estado, notas:t.notas}
-    : {estado:'CONFIRMADA'};
+  S.tomaVal = t ? valoresToma(t) : {estado:'CONFIRMADA'};
   ir('admin', 'toma');
 }
 const unicos = l => [...new Set(l.map(x => clean(x).toUpperCase()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
@@ -2619,6 +2726,11 @@ function vToma(){
     ${campoFechaToma('gala', 'Noche de gala')}${campoFechaToma('papeles', 'Entrega de papeles')}${campoFechaToma('quema', 'Quema')}
     <div class="f campo" data-campo="t-estado"><span class="flabel">Estado</span><div class="tchips" id="t-estados">${estadosTomaHTML()}</div></div>
     ${campo('notas', 'Notas', `<textarea class="in may" id="t-notas" data-tv="notas" placeholder="Opcional">${esc(v.notas || '')}</textarea>`).replace('<label for="t-notas">Notas</label>', '<label for="t-notas">Notas <span class="opt">(opcional)</span></label>')}
+    <div class="f campo vtfila" data-campo="t-venta">
+      <div class="vtcol"><label for="t-venta">A. de ventas</label><input class="in may" id="t-venta" data-tv="venta" data-sug="venta" value="${esc(v.venta || '')}" placeholder="¿Quién la vendió?" maxlength="80" autocomplete="off" aria-autocomplete="list" aria-expanded="false"></div>
+      <div class="vtcol vttoga"><span class="flabel" id="t-toga-l">¿Usará toga?</span><div class="tchips" id="t-toga" role="group" aria-labelledby="t-toga-l">${togaTomaHTML()}</div></div>
+    </div>
+    <div class="hint vthint">A. de ventas: quién hizo la venta o armó el trato. Toga: toca Sí o No (tócalo otra vez para dejarlo sin elegir).</div>
     ${S.tomaErr ? `<div class="errbar" role="alert">${esc(S.tomaErr)}</div>` : ''}
     <button class="btn primary block" data-act="guardar-toma" ${dis}>${S.tomaGuardando ? '<span class="spin"></span>Guardando…' : ico('check', 20) + 'Guardar'}</button>
     ${t ? `<div class="tacc">
@@ -2628,6 +2740,8 @@ function vToma(){
   </div></div>`;
 }
 function estadosTomaHTML(){ const e = S.tomaVal.estado || 'CONFIRMADA'; return ESTADOS_TOMA.map(x => `<button class="tchip ${e === x ? 'on' : ''}" data-act="toma-estado" data-v="${x}" aria-pressed="${e === x}">${esc(x)}</button>`).join(''); }
+// v18: ¿Usará toga? Sí / No (tocar el que ya está elegido lo deja sin elegir)
+function togaTomaHTML(){ const e = normToga(S.tomaVal.toga); return TOGA_OPC.map(x => `<button type="button" class="tchip ${e === x ? 'on' : ''}" data-act="toma-toga" data-v="${x}" aria-pressed="${e === x}">${x === 'SÍ' ? 'Sí' : 'No'}</button>`).join(''); }
 // Al cambiar un campo: se actualiza solo lo necesario (no se pierde lo que escribes)
 function cambioToma(k, el){
   let v = el.value;
@@ -2656,7 +2770,11 @@ async function guardarToma(cambio, como, aviso){
   if (S.via === 'pin' && verSrv() && verSrv() < 14) { errorToma('Para guardar tomas con PIN falta pegar el Code.gs nuevo (versión 14) en Apps Script. Ver LEEME.'); return; }
   const datos = {id:t ? t.id : uid(), fecha, jardin:may(v.jardin), escuela:may(siglaEscuela(v.escuela)), carrera:may(v.carrera), alumnos:String(v.alumnos || '').replace(/\D/g, ''),
     telefono:tel, gala:normFecha(v.gala), papeles:normFecha(v.papeles), quema:normFecha(v.quema),
-    estado:ESTADOS_TOMA.includes(v.estado) ? v.estado : 'CONFIRMADA', notas:clean(v.notas).toUpperCase(), creada:t ? t.creada : ahoraTexto()};
+    estado:ESTADOS_TOMA.includes(v.estado) ? v.estado : 'CONFIRMADA', notas:clean(v.notas).toUpperCase(), venta:may(v.venta).slice(0, 80), toga:normToga(v.toga), creada:t ? t.creada : ahoraTexto()};
+  // v18: con PIN, A. de ventas y Toga solo se guardan si el servidor ya es el nuevo (si no, se perderían sin avisar)
+  if (S.via === 'pin' && verSrv() && verSrv() < 18 && (datos.venta !== ((t && t.venta) || '') || datos.toga !== ((t && t.toga) || ''))) {
+    errorToma('Para guardar «A. de ventas» y «Toga» falta pegar el Code.gs nuevo (versión 18) en Apps Script y publicar una Nueva versión. Ver LEEME.'); return;
+  }
   // Si cambió la fecha (con Reagendar o en el formulario): queda REAGENDADA y la fecha anterior va a las notas
   let reagendada = false;
   if (t && t.fecha && fecha !== t.fecha) {
@@ -2745,7 +2863,7 @@ async function tomasG(b){
   if (b.accion === 'guardarToma') {
     const t = b.toma, row = h.fila(t.id);
     const datos = {'ID':t.id, 'Fecha':t.fecha, 'Jardín':t.jardin, 'Escuela':t.escuela, 'Carrera':t.carrera, 'Alumnos':t.alumnos, 'Teléfono':t.telefono,
-      'Noche de gala':t.gala, 'Entrega de papeles':t.papeles, 'Quema':t.quema, 'Estado':t.estado, 'Notas':t.notas};
+      'Noche de gala':t.gala, 'Entrega de papeles':t.papeles, 'Quema':t.quema, 'Estado':t.estado, 'Notas':t.notas, 'A. de ventas':t.venta || '', 'Toga':t.toga || ''};
     if (row) {
       const actual = h.vals[row - 1] || [], fila = h.head.map((k, j) => (k in datos) ? datos[k] : (actual[j] == null ? '' : actual[j]));
       await gfetch(`${SHEETS}/${S.hoja}/values/${enc(qn('Tomas') + '!A' + row + ':' + colLetra(h.head.length) + row)}?valueInputOption=RAW`, {method:'PUT', body:JSON.stringify({values:[fila]})});
@@ -2767,7 +2885,7 @@ async function tomasG(b){
 const fechaExcel = f => f ? `${DIAS_L[fechaDe(f).getDay()].toUpperCase()} ${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}` : 'PENDIENTE';
 async function excelTomas(){
   const l = tomas(); if (!l.length) { toast('Todavía no hay tomas.'); return; }
-  const cols = ['N°', 'MES', 'FECHA', 'JARDÍN', 'ESCUELA', 'CARRERA', 'ALUMNOS', 'TELÉFONO', 'NOCHE DE GALA', 'ENTREGA DE PAPELES', 'QUEMA', 'ESTADO', 'NOTAS'];
+  const cols = ['N°', 'MES', 'FECHA', 'JARDÍN', 'ESCUELA', 'CARRERA', 'ALUMNOS', 'TELÉFONO', 'NOCHE DE GALA', 'ENTREGA DE PAPELES', 'QUEMA', 'ESTADO', 'A. DE VENTAS', 'TOGA', 'NOTAS'];
   const act = l.filter(activa), d = new Date();
   const filas = [
     {celdas:[{v:'CALENDARIO DE TOMAS', s:1}], alto:24},
@@ -2778,99 +2896,60 @@ async function excelTomas(){
   l.forEach(t => filas.push({celdas:[
     t.n ? {n:t.n, s:7} : {v:'', s:7}, {v:t.fecha ? MESES_M[+t.fecha.slice(5, 7) - 1] : '', s:7}, {v:fechaExcel(t.fecha), s:7}, {v:t.jardin, s:7}, {v:t.escuela, s:7}, {v:t.carrera, s:7},
     t.alumnos ? {n:Number(t.alumnos), s:7} : {v:'', s:7}, {v:t.telefono ? telBonito(t.telefono) : '', s:7},
-    {v:fechaExcel(t.gala), s:7}, {v:fechaExcel(t.papeles), s:7}, {v:fechaExcel(t.quema), s:7}, {v:t.estado, s:colorEst[t.estado] || 7}, {v:t.notas, s:7}]}));
-  const anchos = [6, 12, 20, 22, 16, 26, 10, 15, 20, 21, 20, 16, 40];
+    {v:fechaExcel(t.gala), s:7}, {v:fechaExcel(t.papeles), s:7}, {v:fechaExcel(t.quema), s:7}, {v:t.estado, s:colorEst[t.estado] || 7}, {v:t.venta || '', s:7}, {v:t.toga || '', s:7}, {v:t.notas, s:7}]}));
+  const anchos = [6, 12, 20, 22, 16, 26, 10, 15, 20, 21, 20, 16, 20, 8, 40];
   try { await guardarBytes('Calendario de tomas.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xlsxDe('Tomas', filas, anchos, 3), true); }
   catch(e) { toast('No se pudo descargar el Excel: ' + (e.message || e), 6000); }
 }
 
-/* ---- PDF para imprimir (se hace aquí mismo, sin internet): tamaño carta, una franja por mes, sin las canceladas ---- */
-// Anchos de letra de Helvetica y Helvetica-Bold (códigos 32 a 255, WinAnsi), para medir el texto
-const PDF_W = {
-  r:'278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500',
-  b:'278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556'
-};
-const PDF_A = {r:PDF_W.r.split(',').map(Number), b:PDF_W.b.split(',').map(Number)};
-const WINANSI = {0x20AC:128, 0x201A:130, 0x0192:131, 0x201E:132, 0x2026:133, 0x2020:134, 0x2021:135, 0x02C6:136, 0x2030:137, 0x0160:138, 0x2039:139, 0x0152:140, 0x017D:142, 0x2018:145, 0x2019:146, 0x201C:147, 0x201D:148, 0x2022:149, 0x2013:150, 0x2014:151, 0x02DC:152, 0x2122:153, 0x0161:154, 0x203A:155, 0x0153:156, 0x017E:158, 0x0178:159};
-function codigoPdf(ch){ const c = ch.charCodeAt(0); if (c >= 32 && c < 127) return c; if (c >= 160 && c <= 255) return c; return WINANSI[c] || 63; }
-function anchoPdf(s, tam, bold){ const a = bold ? PDF_A.b : PDF_A.r; let w = 0; for (const ch of String(s)) { const c = codigoPdf(ch); w += a[c - 32] || 556; } return w * tam / 1000; }
-function recortarPdf(s, max, tam, bold){ s = String(s || ''); if (anchoPdf(s, tam, bold) <= max) return s; while (s && anchoPdf(s + '…', tam, bold) > max) s = s.slice(0, -1); return s.trim() + '…'; }
-function textoPdf(s){ let o = ''; for (const ch of String(s)) { const c = codigoPdf(ch); o += c === 40 || c === 41 || c === 92 ? '\\' + String.fromCharCode(c) : String.fromCharCode(c); } return o; }
-const rgbPdf = hex => [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ');
-function pdfDeTomas(){
-  const W = 612, H = 792, M = 40, X0 = M, ANCHO = W - 2 * M;
-  const cols = [['N°', 34, 'c'], ['FECHA', 92, 'l'], ['JARDÍN', 118, 'l'], ['ESCUELA', 104, 'l'], ['CARRERA', 128, 'l'], ['ALUMNOS', 56, 'c']];
-  const ROJO = '#C71D1D', TINTA = '#2A2424', FRANJA = '#F6DADA', CEBRA = '#FAF6F6', GRIS = '#6E6866';
+/* ---- Imprimir (v18): abre directo el panel de impresión del celular o de la compu, sin descargar nada ----
+   La lista se acomoda sola al tamaño de hoja que elijas ahí (Carta, Oficio, A4, Doble carta…): en una hoja más
+   grande caben más tomas. Cada año empieza en hoja nueva y en cada hoja se repiten el título y los encabezados.
+   Sin las canceladas. «A. de ventas» y «Toga» salen solo si alguna toma los tiene. Para tener el PDF, en esa misma
+   ventana elige «Guardar como PDF». */
+function htmlImpresionTomas(){
+  const lista = tomas().filter(t => activa(t) && t.fecha);
+  const conVenta = lista.some(t => t.venta), conToga = lista.some(t => t.toga);
+  // [encabezado, ancho %, clase]. Con las columnas nuevas se achican jardín y carrera (la fecha cabe en un renglón)
+  const an = conToga && conVenta ? [5, 15, 16, 13, 23, 9, 6, 13] : conVenta ? [5, 15, 17, 14, 26, 9, 14] : conToga ? [5, 15, 19, 14, 31, 9, 7] : [6, 16, 21, 15, 32, 10];
+  const cols = [['N°', 'c'], ['FECHA', 'nw'], ['JARDÍN', ''], ['ESCUELA', ''], ['CARRERA', ''], ['ALUMNOS', 'c']];
+  if (conToga) cols.push(['TOGA', 'c']);
+  if (conVenta) cols.push(['A. DE VENTAS', '']);
+  cols.forEach((c, i) => c.splice(1, 0, an[i]));
+  const total = cols.reduce((s, c) => s + c[1], 0);
+  const cuenta = ts => { const al = ts.reduce((s, t) => s + (Number(t.alumnos) || 0), 0); return `${ts.length === 1 ? '1 toma' : ts.length + ' tomas'} · ${al === 1 ? '1 alumno' : al + ' alumnos'}`; };
   const porAnio = new Map();
-  tomas().filter(t => activa(t) && t.fecha).forEach(t => { const y = t.fecha.slice(0, 4); if (!porAnio.has(y)) porAnio.set(y, []); porAnio.get(y).push(t); });
-  const paginas = []; let ops = null, y = 0, anio = '';
-  const txt = (x, yy, s, tam, bold, color) => ops.push(`BT /${bold ? 'F2' : 'F1'} ${tam} Tf ${rgbPdf(color)} rg ${x.toFixed(1)} ${yy.toFixed(1)} Td (${textoPdf(s)}) Tj ET`);
-  const caja = (x, yy, w, h, color) => ops.push(`${rgbPdf(color)} rg ${x.toFixed(1)} ${yy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`);
-  const celda = (x, w, yy, s, alin, tam, bold, color) => {
-    const t = recortarPdf(s, w - 10, tam, bold), aw = anchoPdf(t, tam, bold);
-    txt(alin === 'c' ? x + (w - aw) / 2 : x + 5, yy, t, tam, bold, color);
-  };
-  const encabezado = () => {
-    caja(X0, y - 20, ANCHO, 20, TINTA);
-    let x = X0; cols.forEach(([t, w, a]) => { celda(x, w, y - 14, t, a, 9, true, '#FFFFFF'); x += w; });
-    y -= 20;
-  };
-  const nuevaPagina = (continua) => {
-    ops = []; paginas.push({ops, anio});
-    y = H - M;
-    txt(X0, y - 18, 'CALENDARIO DE TOMAS ' + anio, continua ? 14 : 20, true, ROJO);
-    y -= continua ? 30 : 38;
-    if (!continua) { const ts = porAnio.get(anio), al = ts.reduce((s, t) => s + (Number(t.alumnos) || 0), 0); txt(X0, y + 2, `${negocio()} · ${ts.length === 1 ? '1 toma' : ts.length + ' tomas'} · ${al === 1 ? '1 alumno' : al + ' alumnos'}`, 10, false, GRIS); y -= 16; }
-    encabezado();
-  };
-  const espacio = h => { if (y - h < M + 24) nuevaPagina(true); };
-  porAnio.forEach((ts, a) => {
-    anio = a; nuevaPagina(false);
+  lista.forEach(t => { const y = t.fecha.slice(0, 4); if (!porAnio.has(y)) porAnio.set(y, []); porAnio.get(y).push(t); });
+  let h = '';
+  porAnio.forEach((ts, anio) => {
     const meses = new Map(); ts.forEach(t => { const k = t.fecha.slice(0, 7); if (!meses.has(k)) meses.set(k, []); meses.get(k).push(t); });
+    let cuerpo = '';
     meses.forEach((tm, k) => {
-      espacio(22 + 19);
-      const al = tm.reduce((s, t) => s + (Number(t.alumnos) || 0), 0), cuenta = `${tm.length === 1 ? '1 toma' : tm.length + ' tomas'} · ${al === 1 ? '1 alumno' : al + ' alumnos'}`;
-      caja(X0, y - 22, ANCHO, 22, FRANJA);
-      txt(X0 + 6, y - 15.5, MESES_M[+k.slice(5, 7) - 1], 11, true, ROJO);
-      txt(X0 + ANCHO - 6 - anchoPdf(cuenta, 9, false), y - 15, cuenta, 9, false, GRIS);
-      y -= 22;
-      tm.forEach((t, i) => {
-        if (y - 19 < M + 24) { nuevaPagina(true); }
-        if (i % 2) caja(X0, y - 19, ANCHO, 19, CEBRA);
-        const d = fechaDe(t.fecha), vals = [String(t.n), `${DIAS_L[d.getDay()].toUpperCase()} ${d.getDate()}`, t.jardin, t.escuela, t.carrera, t.alumnos || ''];
-        let x = X0; cols.forEach(([, w, al], j) => { celda(x, w, y - 13, vals[j], al, 9, j === 0, TINTA); x += w; });
-        y -= 19;
-      });
-      y -= 6;
+      cuerpo += `<tr class="imes"><td colspan="${cols.length}"><b>${MESES_M[+k.slice(5, 7) - 1]}</b><span>${esc(cuenta(tm))}</span></td></tr>`;
+      cuerpo += tm.map((t, i) => {
+        const d = fechaDe(t.fecha);
+        const vals = [t.n || '', `${DIAS_L[d.getDay()].toUpperCase()} ${d.getDate()}`, t.jardin, t.escuela, t.carrera, t.alumnos || ''];
+        if (conToga) vals.push(t.toga === 'SÍ' ? 'SÍ' : t.toga === 'NO' ? 'NO' : '');
+        if (conVenta) vals.push(t.venta || '');
+        return `<tr class="${i % 2 ? 'icebra' : ''}">${vals.map((v, j) => `<td class="${cols[j][2]}${j === 0 ? ' inum' : ''}">${esc(v)}</td>`).join('')}</tr>`;
+      }).join('');
     });
+    h += `<section class="ianio"><table class="itab">
+      <colgroup>${cols.map(c => `<col style="width:${(c[1] * 100 / total).toFixed(2)}%">`).join('')}</colgroup>
+      <thead><tr class="ititulo"><th colspan="${cols.length}"><b>CALENDARIO DE TOMAS ${anio}</b><span>${esc(negocio())} · ${esc(cuenta(ts))}</span></th></tr>
+        <tr class="icols">${cols.map(c => `<th class="${c[2]}">${esc(c[0])}</th>`).join('')}</tr></thead>
+      <tbody>${cuerpo}</tbody></table></section>`;
   });
-  // Pie de página: "Página 1 de 2"
-  paginas.forEach((p, i) => { ops = p.ops; const s = `Página ${i + 1} de ${paginas.length}`; txt(W - M - anchoPdf(s, 8, false), M - 18, s, 8, false, GRIS); });
-  // Archivo PDF (sin compresión; fuentes estándar, no hace falta incrustarlas)
-  const objs = [];
-  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
-  objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
-  objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
-  const kids = [];
-  paginas.forEach((p, i) => {
-    const pn = 5 + i * 2, cn = pn + 1, cont = p.ops.join('\n');
-    objs[pn] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cn} 0 R >>`;
-    objs[cn] = `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`;
-    kids.push(`${pn} 0 R`);
-  });
-  objs[2] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
-  let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const pos = [];
-  for (let i = 1; i < objs.length; i++) { pos[i] = out.length; out += `${i} 0 obj\n${objs[i]}\nendobj\n`; }
-  const xref = out.length;
-  out += `xref\n0 ${objs.length}\n0000000000 65535 f \n` + pos.slice(1).map(n => String(n).padStart(10, '0') + ' 00000 n \n').join('');
-  out += `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-  const bytes = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
-  return {bytes, anios:[...porAnio.keys()]};
+  return h;
 }
-async function pdfTomas(){
-  if (!tomas().some(t => activa(t) && t.fecha)) { toast('No hay tomas activas para el PDF.'); return; }
-  try { const r = pdfDeTomas(); await guardarBytes(`Calendario de tomas ${r.anios.join('-')}.pdf`, 'application/pdf', r.bytes, true); }
-  catch(e) { toast('No se pudo hacer el PDF: ' + (e.message || e), 6000); }
+function imprimirTomas(){
+  if (!tomas().some(t => activa(t) && t.fecha)) { toast('No hay tomas activas para imprimir.'); return; }
+  let caja = $('#impTomas');
+  if (!caja) { caja = document.createElement('div'); caja.id = 'impTomas'; caja.setAttribute('aria-hidden', 'true'); document.body.appendChild(caja); }
+  caja.innerHTML = htmlImpresionTomas();
+  if (EN_APK && !(PUENTE && PUENTE.imprimir)) { toast('Para imprimir desde aquí, actualiza la app (Ajustes → Versión de la app).', 6000); return; }
+  // Un momento para que el celular acomode la hoja antes de abrir el panel
+  setTimeout(() => imprimir('tomas'), 60);
 }
 
 /* ---------------- Panel: pantallas ---------------- */
@@ -2887,7 +2966,7 @@ function filtrados(){
 function vLista(){
   const pend = S.recs.filter(r => r.estado === 'Pendiente').length, n = S.recs.length;
   const avisoPin = S.via === 'pin' && S.pin === '1234' ? `<div class="warnbar">Tu PIN sigue siendo <b>1234</b>. Cámbialo en Ajustes.</div>` : '';
-  const avisoSrv = S.via === 'pin' && S.info.version && S.info.version < SERVIDOR_RECOMENDADO ? `<div class="warnbar">Hay un <b>Code.gs</b> nuevo (versión ${SERVIDOR_RECOMENDADO}): ${S.info.version < 5 ? 'ver fotos aquí, descargar en calidad original, borrar archivos por completo y ' : ''}${S.info.version < 6 ? 'fotos y textos que cargan mucho más rápido, ' : ''}${S.info.version < 7 ? 'citas de foto estudio con recordatorios, ' : ''}${S.info.version < 9 ? 'grupos por escuela, carrera y grupo con su carpeta en Drive, ' : ''}${S.info.version < 10 ? 'nombre propio para cada grupo, ' : ''}${S.info.version < 11 ? 'tipo de sesión en las citas, ' : ''}${S.info.version < 13 ? 'la pestaña «Grupos» de la hoja con todos tus grupos, ' : ''}${S.info.version < 14 ? 'el calendario de tomas con sus avisos, ' : ''}eliminar grupos con su carpeta de Drive (y los que se quedan sin nadie se quitan solos). Pégalo una vez en Apps Script (ver LEEME). Todo lo demás sigue funcionando.</div>` : '';
+  const avisoSrv = S.via === 'pin' && S.info.version && S.info.version < SERVIDOR_RECOMENDADO ? `<div class="warnbar">Hay un <b>Code.gs</b> nuevo (versión ${SERVIDOR_RECOMENDADO}): ${S.info.version < 5 ? 'ver fotos aquí, descargar en calidad original, borrar archivos por completo y ' : ''}${S.info.version < 6 ? 'fotos y textos que cargan mucho más rápido, ' : ''}${S.info.version < 7 ? 'citas de foto estudio con recordatorios, ' : ''}${S.info.version < 9 ? 'grupos por escuela, carrera y grupo con su carpeta en Drive, ' : ''}${S.info.version < 10 ? 'nombre propio para cada grupo, ' : ''}${S.info.version < 11 ? 'tipo de sesión en las citas, ' : ''}${S.info.version < 13 ? 'la pestaña «Grupos» de la hoja con todos tus grupos, ' : ''}${S.info.version < 14 ? 'el calendario de tomas con sus avisos, ' : ''}${S.info.version < 16 ? 'eliminar grupos con su carpeta de Drive, ' : ''}${S.info.version < 17 ? 'historial de cambios y avisos al equipo, ' : ''}guardar «A. de ventas» y «Toga» en las tomas y la escuela con su sigla en registros, citas y grupos. Pégalo una vez en Apps Script (ver LEEME). Todo lo demás sigue funcionando.</div>` : '';
   return `<section class="phero">
       <div class="hbar"><span class="logo"><img src="${LOGO}" alt="" width="46" height="46"></span><div class="brand"><b>${esc(negocio())}</b><small>Panel de registros</small></div><div class="sp"></div>
         <button class="hb" data-act="qr" aria-label="Mi QR para clientes" title="Mi QR para clientes">${ico('qr', 22)}</button>
@@ -2929,7 +3008,7 @@ function pintarFiltros(){
 const LOTE = 60;
 let listaRs = [], listaN = 0, listaObs = null;
 function filaHTML(r){
-  const t = estilo(r.hoja), meta = ['#' + r.folio, t.nombre, r.grupo ? r.grupo.grado : r.v['Grado y grupo'], r.v.Escuela || r.v['Teléfono']].filter(Boolean).join(' · ');
+  const t = estilo(r.hoja), meta = ['#' + r.folio, t.nombre, r.grupo ? r.grupo.grado : r.v['Grado y grupo'], escuelaVer(r.v.Escuela) || r.v['Teléfono']].filter(Boolean).join(' · ');
   return `<button class="row" data-act="abrir" data-i="${r.idx}" style="--c:${t.c};--t:${t.t}">${avatar(r.nombre)}
       <span class="rm2"><b>${esc(r.nombre)}</b><span class="meta"><i class="dot"></i><small>${esc(meta)}</small></span></span>
       <span class="rr"><span class="pill e-${esc(r.estado.toLowerCase())}">${esc(r.estado)}</span><small>${esc(fechaCorta(r.fecha))}</small></span></button>`;
@@ -2960,7 +3039,7 @@ function vDetalle(){
   const t = estilo(r.hoja), tel = String(r.v['Teléfono'] || '').replace(/\D/g, '');
   const k = Math.max(0, ESTADOS.indexOf(r.estado)), sig = ESTADOS[k + 1];
   const g = r.grupo ? grupoPorClave(r.grupo.clave) : null;
-  const campos = r.head.filter(h => h !== 'Nombre completo').map(h => [h, h === 'Grado y grupo' && r.grupo ? r.grupo.grado : r.v[h]]).filter(x => x[1]);
+  const campos = r.head.filter(h => h !== 'Nombre completo').map(h => [h, valorVer(r, h)]).filter(x => x[1]);
   const notas = campos.filter(x => esNotaCampo(x[0])), datos = campos.filter(x => !esNotaCampo(x[0]));
   return `<section class="phero">
       <div class="hbar"><button class="hb noprint" data-act="atras" aria-label="Volver a ${S.desde === 'grupo' ? 'su grupo' : (S.desde === 'citas' ? 'Citas' : 'Registros')}" title="Volver">${ico('back', 22)}</button>
@@ -2992,8 +3071,10 @@ function filasDatos(datos){
   largos.forEach(x => filas.push([x]));
   return filas.map(f => `<div class="drow">${f.map(([h, v]) => `<div class="dcell"><span>${esc(h)}</span><b>${esc(h === 'Teléfono' ? telBonito(v) : v)}</b></div>`).join('')}</div>`).join('');
 }
+// Cómo se ve un dato del registro: el grupo ya escrito igual para todos y la escuela con su sigla (v18)
+function valorVer(r, h){ return h === 'Grado y grupo' && r.grupo ? r.grupo.grado : (h === 'Escuela' ? escuelaVer(r.v[h]) : r.v[h]); }
 function textoDatos(r){
-  return [r.nombre, `#${r.folio} · ${estilo(r.hoja).nombre} · ${r.estado}`].concat(r.head.filter(h => h !== 'Nombre completo' && r.v[h]).map(h => `${h}: ${h === 'Grado y grupo' && r.grupo ? r.grupo.grado : r.v[h]}`)).join('\n');
+  return [r.nombre, `#${r.folio} · ${estilo(r.hoja).nombre} · ${r.estado}`].concat(r.head.filter(h => h !== 'Nombre completo' && r.v[h]).map(h => `${h}: ${valorVer(r, h)}`)).join('\n');
 }
 function menuDetalle(){
   const r = S.cur; if (!r) return;
@@ -3257,7 +3338,8 @@ function datosGrupo(hoja, escuela, carrera, grado){
   escuela = clean(escuela); carrera = clean(carrera);
   const g = normGrupo(grado);
   if (!escuela || !carrera || !g) return null;
-  return {clave:claveTexto(escuela) + '|' + claveTexto(carrera, true) + '|' + g, grado:g, escuela, carrera, nombre:`${escuela} · ${carrera} · ${g}`};
+  const ev = escuelaVer(escuela);
+  return {clave:claveEscuela(escuela) + '|' + claveTexto(carrera, true) + '|' + g, grado:g, escuela:ev, escuelaRaw:escuela, carrera, nombre:`${ev} · ${carrera} · ${g}`};
 }
 // Junta los registros por grupo (se calcula con lo que ya está cargado; incluye los registros de antes)
 function gruposDe(recs){
@@ -3273,11 +3355,11 @@ function gruposDe(recs){
   m.forEach(g => {
     // el nombre que se muestra es el del primer alumno que llegó (folio más bajo)
     const primero = g.recs.slice().sort((a, b) => (Number(a.folio) || 0) - (Number(b.folio) || 0))[0];
-    if (primero && primero.grupo) Object.assign(g, {escuela:primero.grupo.escuela, carrera:primero.grupo.carrera, nombre:primero.grupo.nombre});
+    if (primero && primero.grupo) Object.assign(g, {escuela:primero.grupo.escuela, escuelaRaw:primero.grupo.escuelaRaw, carrera:primero.grupo.carrera, nombre:primero.grupo.nombre});
     g.personas = new Set(g.recs.map(r => norm(r.nombre))).size;
     g.alias = aliasDe(g.clave);
     g.titulo = g.alias || (g.carrera + ' ' + g.grado);
-    g.busca = norm([g.alias, g.nombre].join(' '));
+    g.busca = norm([g.alias, g.nombre, buscaEscuela(g.escuelaRaw)].join(' '));
   });
   return [...m.values()].sort((a, b) => b.ultimo - a.ultimo);
 }
@@ -3427,7 +3509,7 @@ async function descargarTablaGrupo(){
     if (h === 'Archivos') return {v:r.archivos.join(' | '), s:7};
     if (h === 'Estado') return {v:r.estado, s:({Pendiente:4, Listo:5, Entregado:6})[r.estado] || 7};
     if (h === 'Grado y grupo' && r.grupo) return {v:r.grupo.grado, s:7};
-    return {v:r.v[h] || '', s:7};
+    return {v:valorVer(r, h) || '', s:7};
   })}));
   const anchos = cols.map((h, j) => {
     if (h === '#') return 5;
@@ -3699,7 +3781,7 @@ async function revisarPinCita(){
 function abrirFormCita(c){
   Object.assign(S, {citaEdit:c || null, citaGuardando:false, citaErr:'', citaChoque:null, citaReq:c ? c.id : uid()});
   // Usa los mismos campos que el registro (con autocompletar de escuelas y carreras)
-  S.val = c ? {nombre:c.nombre, telefono:c.telefono, escuela:c.escuela, carrera:c.carrera, grado:c.grado, fechaCita:c.fecha, horaCita:c.hora, notasCita:c.notas, tipoCita:tipoDe(c)} : {tipoCita:TIPO_CITA_DEF};
+  S.val = c ? {nombre:c.nombre, telefono:c.telefono, escuela:escuelaGuardar(c.escuela), carrera:c.carrera, grado:c.grado, fechaCita:c.fecha, horaCita:c.hora, notasCita:c.notas, tipoCita:tipoDe(c)} : {tipoCita:TIPO_CITA_DEF};
   S.keep = false;
   ir(S.modo, 'cita');
 }
@@ -3803,7 +3885,7 @@ async function buscarCita(){
     S.buscandoCita = false;
     if (r.cita) {
       const c = r.cita;
-      Object.assign(S.val, {nombre:c.nombre || S.val.nombre, telefono:c.telefono || tel, escuela:c.escuela || S.val.escuela, carrera:c.carrera || S.val.carrera, grado:c.grado || S.val.grado});
+      Object.assign(S.val, {nombre:c.nombre || S.val.nombre, telefono:c.telefono || tel, escuela:escuelaGuardar(c.escuela) || S.val.escuela, carrera:c.carrera || S.val.carrera, grado:c.grado || S.val.grado});
       S.citaId = c.id; S.citaInfo = {hora:c.hora, nombre:c.nombre}; S.citaMsg = '';
       // Si su cita es de otro tipo de sesión (por ejemplo Foto lona), el registro se llena en ese trámite
       const t2 = TRAMITES.find(x => x.hoja === tipoDe(c));
@@ -3866,7 +3948,7 @@ function vCitas(){
 function citaHTML(c){
   const pasada = c.estado === 'Agendada' && c.fecha < hoyISO(), t = estilo(tipoDe(c));
   const est = c.estado === 'Atendida' ? `<span class="pill e-entregado">Atendida${c.folio ? ' #' + esc(c.folio) : ''}</span>` : (c.estado === 'Cancelada' ? '<span class="pill e-cancelada">Cancelada</span>' : (pasada ? '<span class="pill e-pendiente">Sin registrar</span>' : ''));
-  const datos = [c.grado, c.escuela].filter(Boolean).join(' · ') || telBonito(c.telefono) || c.carrera || '', id = esc(c.id);
+  const datos = [c.grado, escuelaVer(c.escuela)].filter(Boolean).join(' · ') || telBonito(c.telefono) || c.carrera || '', id = esc(c.id);
   return `<div class="cita ${esc(c.estado.toLowerCase())}${pasada ? ' pasada' : ''}" style="--c:${t.c}"><button class="cmain" data-act="menu-cita" data-id="${id}" aria-haspopup="dialog"><span class="chora">${esc(horaBonita(c.hora))}</span>
       <span class="cn"><b>${esc(c.nombre)}</b>${datos ? `<small>${esc(datos)}</small>` : ''}<span class="cfila"><span class="ctipo"><i class="dot"></i>${esc(t.nombre)}</span>${est}</span></span>
       <span class="tmasic">${ico('mas', 20)}</span></button></div>`;
@@ -3877,7 +3959,7 @@ function menuCita(id){
   const cid = esc(c.id), pasada = c.estado === 'Agendada' && c.fecha < hoyISO(), t = estilo(tipoDe(c));
   const est = c.estado === 'Atendida' ? 'Atendida' + (c.folio ? ' #' + c.folio : '') : (c.estado === 'Cancelada' ? 'Cancelada' : (pasada ? 'Sin registrar' : ''));
   const sub = [c.fecha ? mayus1(diaCita(c.fecha)) + (c.hora ? ', ' + conPunto(horaBonita(c.hora)) : '') : 'Sin fecha', t.nombre, est].filter(Boolean).join(' · ');
-  const datos = [c.grado, c.escuela, c.carrera].filter(Boolean).join(' · '), f = [];
+  const datos = [c.grado, escuelaVer(c.escuela), c.carrera].filter(Boolean).join(' · '), f = [];
   if (c.estado === 'Agendada') f.push(`<button class="mi" data-act="cita-registrar" data-id="${cid}">${ico('camera', 22)}Registrar sesión</button>`);
   if (c.estado === 'Atendida' && c.folio) f.push(`<button class="mi" data-act="cita-registro" data-id="${cid}">${ico('file', 22)}Ver registro</button>`);
   if (c.telefono) f.push(`<button class="mi" data-act="cita-wa" data-id="${cid}">${ico('chat', 22)}<span class="mtx">WhatsApp <span class="mval">${esc(telBonito(c.telefono))}</span></span></button>`,
@@ -3907,7 +3989,7 @@ async function guardarSesion(id){
   b.disabled = true; b.innerHTML = '<span class="spin"></span>Guardando…'; S.bloqueado = true;
   try {
     const t = TRAMITES.find(x => x.hoja === tipoDe(c)) || TRAMITES.find(x => x.id === 'estudio');
-    const campos = [['Nombre completo', c.nombre], ['Grado y grupo', c.grado], ['Teléfono', c.telefono], ['Escuela', c.escuela], ['Carrera', c.carrera], ['Número de foto', num], ['Anotaciones', obs]]
+    const campos = [['Nombre completo', c.nombre], ['Grado y grupo', c.grado], ['Teléfono', c.telefono], ['Escuela', escuelaGuardar(c.escuela)], ['Carrera', c.carrera], ['Número de foto', num], ['Anotaciones', obs]]
       .map(([k, v]) => ({k, v}));
     if (!S.sesionReq || S.sesionReq.id !== id) S.sesionReq = {id, req:uid()};   // si se reintenta, no se duplica
     const res = await srvPost('enviar', {id:S.sesionReq.req, tramite:t.hoja, campos, archivos:[], cita:c.id});
@@ -4765,7 +4847,8 @@ function pedirNombreAlEntrar(){
 const unirY = l => l.length < 2 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1];
 const corto = (v, n) => { v = clean(v); n = n || 40; return v.length > n ? v.slice(0, n - 1) + '…' : v; };
 const CAMPOS_TOMA_TXT = [['fecha', 'la fecha de toma'], ['jardin', 'el jardín'], ['escuela', 'la escuela'], ['carrera', 'la carrera o grupo'], ['alumnos', 'los alumnos'],
-  ['telefono', 'el teléfono'], ['gala', 'la noche de gala'], ['papeles', 'la entrega de papeles'], ['quema', 'la quema'], ['estado', 'el estado'], ['notas', 'las notas']];
+  ['telefono', 'el teléfono'], ['gala', 'la noche de gala'], ['papeles', 'la entrega de papeles'], ['quema', 'la quema'], ['estado', 'el estado'], ['notas', 'las notas'],
+  ['venta', 'el A. de ventas'], ['toga', 'si usará toga']];
 // Texto del historial para cada cambio, con lo que había antes (se calcula ANTES de guardar)
 function describirCambio(b){
   try {
@@ -4789,7 +4872,7 @@ function describirCambio(b){
       case 'guardarToma': {
         const t = b.toma || {}, a = S.tomas.find(x => x.id === t.id), nom = quien(t) || 'una escuela';
         if (!a) return `Agregó la toma de ${nom} para el ${fc(t.fecha)}`;
-        const val = (k, v) => ['fecha', 'gala', 'papeles', 'quema'].includes(k) ? fc(v) : (v ? corto(v, 30) : 'vacío');
+        const val = (k, v) => ['fecha', 'gala', 'papeles', 'quema'].includes(k) ? fc(v) : (v ? corto(v, 30) : (k === 'toga' ? 'sin elegir' : 'vacío'));
         const cambioFecha = clean(a.fecha) !== clean(t.fecha);
         const dif = CAMPOS_TOMA_TXT.filter(([k]) => clean(a[k]) !== clean(t[k]) && !(k === 'notas' && cambioFecha))
           .map(([k, txt]) => k === 'notas' ? 'las notas' : `${txt} (${val(k, a[k])} → ${val(k, t[k])})`);
@@ -5054,10 +5137,11 @@ document.addEventListener('click', async e => {
     case 'abrir-toma': { const t = tomaPorId(el.dataset.id); if (t) abrirToma(tomas().find(x => x.id === t.id) || t); break; }
     case 'tomas-f': S.tomasF = el.dataset.v; render(); break;
     case 'ver-eventos': S.tomasF = 'eventos'; if (S.vista === 'tomas') render(); else ir('admin', 'tomas'); break;
-    case 'tomas-pdf': pdfTomas(); break;
+    case 'tomas-imprimir': imprimirTomas(); break;
     case 'tomas-excel': excelTomas(); break;
     case 'toma-copiar': copiarTexto(el.dataset.tel, 'Teléfono copiado: ' + telBonito(el.dataset.tel)); break;
     case 'toma-estado': S.tomaVal.estado = el.dataset.v; { const c = $('#t-estados'); if (c) c.innerHTML = estadosTomaHTML(); } break;
+    case 'toma-toga': S.tomaVal.toga = normToga(S.tomaVal.toga) === el.dataset.v ? '' : el.dataset.v; { const c = $('#t-toga'); if (c) c.innerHTML = togaTomaHTML(); } break;
     case 'toma-limpiar': { const k = el.dataset.k, i = $('#t-' + k); if (i) { i.value = ''; cambioToma(k, i); } break; }
     case 'guardar-toma': guardarToma(null, 'guardar'); break;
     case 'toma-reagendar': reagendarToma(); break;
@@ -5200,7 +5284,7 @@ document.addEventListener('change', e => {
   if (t.type === 'radio') { S.val[id] = t.value; $$(`input[name="op-${id}"]`).forEach(r => r.closest('.radio').classList.toggle('sel', r.checked)); }
   else S.val[id] = t.value;
   if (id === 'fechaCita' || id === 'horaCita') { pintarCuando(); return; }
-  if (d && d.tipo === 'lista') { t.value = canonico(d.lista, t.value); S.val[id] = t.value; }
+  if (d && d.tipo === 'lista') { t.value = d.lista === 'Escuelas' ? escuelaGuardar(t.value) : canonico(d.lista, t.value); S.val[id] = t.value; }
   if (d && d.mayus) { t.value = clean(t.value).toUpperCase(); S.val[id] = t.value; }
   if (d && d.k === 'Grado y grupo') { t.value = normGrupo(t.value); S.val[id] = t.value; }   // "séptimo B", "7-B", "7°B" → "7B"
   const f = t.closest('.f'); if (f) f.classList.remove('err');
