@@ -945,6 +945,9 @@ const LISTAS_RESPALDO = {
 };
 // Siglas de cada escuela (sirven para autorrellenar: escribes UNACH y se pone el nombre completo)
 const SIGLAS_ESCUELAS = {"Centro de Actualización del Magisterio":"CAM","Centro de Estudios de Posgrado":"CEP","Centro de Estudios Profesionales de Chiapas Fray Bartolomé de las Casas":"CEPFBC","Centro de Estudios Superiores Benemérito de las Américas":"CESBA","Centro de Estudios Superiores de Tapachula":"CEST","Centro de Estudios Superiores Frailesca":"CESF","Centro de Estudios Universitarios del Estado de Chiapas":"CEUCH / CEUECH","Centro de Estudios Universitarios Siglo XXI":"CEU Siglo XXI","Centro de Investigaciones y Estudios Superiores en Antropología Social":"CIESAS","Centro Profesional Universitario":"CPU","Centro Universitario Chiapas \"Dr. Manuel Velasco Suárez\"":"CUCH","Centro Universitario Cultural del Soconusco":"CUCS","Centro Universitario del Valle de Chiapas":"CUVACH","Centro Universitario en Formación Artística":"CUFA","Centro Universitario Interamericano del Pacífico":"CUIP","Centro Universitario Mesoamericano":"CUM","Cocina+Arte Universidad":"Cocina+Arte","Colegio Libre de Chiapas":"CLC","El Colegio de la Frontera Sur":"ECOSUR","Escuela Bancaria y Comercial":"EBC","Escuela de Enfermería del Estado":"EEE","Escuela de Estudios Superiores de Tuxtla":"EEST","Escuela de Medicina Alternativa":"EMA","Escuela Gestalt de Arte y Diseño de Tuxtla":"EGAD","Escuela Normal de Ignacio Manuel Altamirano":"NIMA","Escuela Normal de Licenciatura en Educación Física de Tapachula":"ENLEF Tapachula","Escuela Normal de Licenciatura en Educación Física Pedro Reynol Ozuna Henning":"ENLEF Tuxtla / ENLEF","Escuela Normal de Licenciatura en Educación Preescolar Lic. Manuel Larráinzar":"ENLEP Larráinzar","Escuela Normal de Licenciatura en Educación Preescolar Rosario Castellanos":"ENLEP Rosario Castellanos","Escuela Normal de Licenciatura en Educación Primaria de Villaflores":"ENLEP Villaflores","Escuela Normal de Licenciatura en Educación Primaria del Estado de Tuxtla Gutiérrez":"ENLEPE","Escuela Normal de Licenciatura en Educación Primaria Dr. Manuel Velasco Suárez":"ENLEP Dr. Manuel Velasco Suárez","Escuela Normal de Licenciatura en Educación Primaria Fray Matías de Córdoba":"ENLEP Fray Matías de Córdoba","Escuela Normal de Licenciatura en Educación Rural Mactumactzá":"ENLE R Mactumactzá","Escuela Normal Superior de Chiapas":"ENSCH","Escuela Superior de Educación Física de San Cristóbal de las Casas":"ESEF","Escuela Superior de Tapachula":"EST","Escuela Superior de Trabajo Social Jesús Aquino Juan":"ESTS / ESTSJAJ","Instituto de Administración Pública de Chiapas":"IAP Chiapas","Instituto de Ciencias y Especialidades de Chiapas":"ICECH","Instituto de Especialización para la Competitividad":"IEC","Instituto de Estudios Superiores Aduanales (Universidad SEUAT)":"SEUAT","Instituto de Estudios Superiores de Chiapas":"IESCH","Instituto de Estudios Superiores de Mezcalapa":"IESM","Instituto de Estudios Superiores del Sureste":"IESS","Instituto de Estudios Superiores Frontera Sur":"IESFS","Instituto de Estudios Superiores Isima":"ISIMA","Instituto de Estudios Superiores Manuel José de Rojas":"IESMJR","Instituto de Estudios Superiores Sor Juana Inés de la Cruz":"IESSJIC","Instituto de Estudios Superiores Tomás de Aquino":"IESTA","Instituto de Posgrados en Educación de Chiapas":"IPECH","Instituto Nacional de Estudios Fiscales":"INEF","Instituto para el Desarrollo y Actualización de Profesionales":"IDAP","Instituto Tecnológico de Comitán":"ITComitán / TecNM Comitán","Instituto Tecnológico de Frontera Comalapa":"ITFC / TecNM Frontera Comalapa","Instituto Tecnológico de la Construcción":"ITC","Instituto Tecnológico de Tapachula":"ITT / TecNM Tapachula","Instituto Tecnológico de Tuxtla Gutiérrez":"ITTG / TecNM Tuxtla Gutiérrez","Instituto Tecnológico Superior de Cintalapa":"ITSC / TecNM Cintalapa","Instituto Tecnológico y de Estudios Superiores de Monterrey":"ITESM / Tec de Monterrey","Instituto Universitario de México":"IUM","Universidad Autónoma Chapingo":"UACH","Universidad Autónoma de Chiapas":"UNACH","Universidad CEPROG":"CEPROG","Universidad CEUSS":"CEUSS","Universidad de Chiapas":"UDECH","Universidad de Ciencia y Tecnología Descartes":"Universidad Descartes","Universidad de Ciencias y Artes de Chiapas":"UNICACH","Universidad de Los Altos de Chiapas":"UACH","Universidad del Pacífico de Chiapas":"UPACH","Universidad del Soconusco":"UDS","Universidad del Sur":"US / UNISUR","Universidad del Sureste de México":"USM","Universidad del Tacaná":"UTAC","Universidad del Valle de México":"UVM","Universidad IEU":"IEU","Universidad Interamericana para el Desarrollo":"UNID","Universidad Intercultural de Chiapas":"UNICH","Universidad Linda Vista":"ULV","Universidad Maya":"UM","Universidad Mesoamericana":"UMA","Universidad Pablo Guardado Chávez":"UPGCH","Universidad para el Bienestar Benito Juárez García":"UBBJG","Universidad Pedagógica Nacional":"UPN","Universidad Politécnica de Chiapas":"UPChiapas","Universidad Politécnica de Tapachula":"UPTapachula","Universidad Privada del Sur de México":"UPSUM","Universidad San Marcos":"USM / USANMARCOS","Universidad Tecnológica de la Selva":"UT Selva","Universidad Valle del Grijalva":"UVG"};
+// v18: otros nombres de una escuela de la lista. Se reconocen igual que el nombre de la lista: se guardan y se ven con su sigla
+// y caen en el mismo grupo («Benemérita Universidad Autónoma de Chiapas» es la UNACH).
+const ALIAS_ESCUELAS = {"Benemérita Universidad Autónoma de Chiapas":"Universidad Autónoma de Chiapas"};
 
 /* #####################################################################
    2. CONFIGURACIÓN TÉCNICA
@@ -1675,7 +1678,10 @@ const ATAJOS = (() => {
     return mapa;
   };
   return {
-    Escuelas: hacer(poner => Object.keys(SIGLAS_ESCUELAS).forEach(n => SIGLAS_ESCUELAS[n].split(' / ').forEach(sg => poner(sg, n)))),
+    Escuelas: hacer(poner => {
+      Object.keys(SIGLAS_ESCUELAS).forEach(n => SIGLAS_ESCUELAS[n].split(' / ').forEach(sg => poner(sg, n)));
+      Object.keys(ALIAS_ESCUELAS).forEach(a => poner(a, ALIAS_ESCUELAS[a]));
+    }),
     Carreras: hacer(poner => LISTAS_RESPALDO.Carreras.forEach(c => {
       c.split(' / ').slice(1).forEach(alt => poner(alt, c));
       const sg = /\(([A-Z][A-Z0-9]{1,})\)/.exec(c); if (sg) poner(sg[1], c);
@@ -2304,7 +2310,7 @@ function itemsSugerencia(el){
   const items = [], vistos = new Set();
   const add = (v, sub, alias) => { const t = clean(v), k = norm(t); if (!t || vistos.has(k)) return; vistos.add(k); items.push({v:t, sub:sub || '', alias:alias || ''}); };
   // v18: cada escuela sale con lo que se guarda (su sigla) en grande y abajo su nombre completo; se encuentra por cualquiera de los dos
-  const escuelas = () => lista('Escuelas').forEach(o => { const v = escuelaGuardar(o), sg = SIGLAS_ESCUELAS[nombreConSigla(o)] || ''; add(v, v !== o ? o : sg, [o, sg].join(' ')); });
+  const escuelas = () => lista('Escuelas').forEach(o => { const nom = nombreConSigla(o), v = escuelaGuardar(o), sg = SIGLAS_ESCUELAS[nom] || ''; add(v, v !== o ? o : sg, [o, sg].concat(otrosNombres(nom)).join(' ')); });
   if (el.dataset.lista) { if (el.dataset.lista === 'Escuelas') escuelas(); else lista(el.dataset.lista).forEach(o => add(o)); return items; }
   const f = el.dataset.sug;
   if (f === 'jardin') unicos(S.tomas.map(t => t.jardin)).forEach(x => add(x, 'Ya lo usaste'));
@@ -2313,7 +2319,7 @@ function itemsSugerencia(el){
     // v17: cada escuela sale con su sigla (lo que se guarda) y abajo su nombre completo. Se encuentra escribiendo
     // cualquiera de los dos: «unach», «autónoma de chiapas», «tec tuxtla»…
     const vistosT = new Set();
-    const addT = (sigla, completo, sub) => { const k = norm(sigla + '|' + completo); if (!sigla || vistosT.has(k)) return; vistosT.add(k); items.push({v:sigla, sub, alias:[completo, SIGLAS_ESCUELAS[completo] || ''].join(' ')}); };
+    const addT = (sigla, completo, sub) => { const k = norm(sigla + '|' + completo); if (!sigla || vistosT.has(k)) return; vistosT.add(k); items.push({v:sigla, sub, alias:[completo, SIGLAS_ESCUELAS[completo] || ''].concat(otrosNombres(completo)).join(' ')}); };
     unicos(S.tomas.map(t => t.escuela)).forEach(x => { const c = nombreDeSigla(x); addT(siglaEscuela(x), c, c ? 'En tus tomas · ' + c : 'En tus tomas'); });
     lista('Escuelas').forEach(o => { const sg = siglaEscuela(o); addT(sg, o, sg !== o ? o : ''); });
   }
@@ -2468,9 +2474,19 @@ function siglaEscuela_(v){
   const t = clean(v); if (!t) return '';
   const c = canonico('Escuelas', t), k = norm(c);
   let sg = SIGLAS_ESCUELAS[c];
-  if (!sg) { const nom = Object.keys(SIGLAS_ESCUELAS).find(n => norm(n) === k || k.startsWith(norm(n) + ' ')); if (nom) sg = SIGLAS_ESCUELAS[nom]; }
+  if (!sg) { const nom = nombreLargo(k); if (nom) sg = SIGLAS_ESCUELAS[nom]; }
   return sg ? sg.split(' / ')[0].trim() : t;
 }
+// Nombre de la lista de siglas que corresponde a un nombre completo (normalizado) o a uno de sus otros nombres.
+// Si no es exacto, también reconoce lo que trae algo después («… Campus IV»).
+let nombresEsc = null;
+function nombreLargo(k, exacto){
+  if (!k) return '';
+  if (!nombresEsc) nombresEsc = Object.keys(SIGLAS_ESCUELAS).map(n => [norm(n), n]).concat(Object.keys(ALIAS_ESCUELAS).map(a => [norm(a), ALIAS_ESCUELAS[a]]));
+  const f = nombresEsc.find(x => x[0] === k) || (!exacto && nombresEsc.find(x => k.startsWith(x[0] + ' ')));
+  return f ? f[1] : '';
+}
+const otrosNombres = nom => Object.keys(ALIAS_ESCUELAS).filter(a => ALIAS_ESCUELAS[a] === nom);
 // Nombre completo de una sigla (para mostrarlo debajo en las sugerencias)
 function nombreDeSigla(v){
   const k = norm(v); if (!k) return '';
@@ -2489,8 +2505,7 @@ function nombreConSigla(v){
   const t = clean(v); if (!t) return '';
   const c = canonico('Escuelas', t);
   if (SIGLAS_ESCUELAS[c]) return c;
-  const k = norm(c);
-  return Object.keys(SIGLAS_ESCUELAS).find(n => norm(n) === k) || '';
+  return nombreLargo(norm(c), true);
 }
 // Lo que se guarda en registros y citas
 function escuelaGuardar(v){
@@ -2507,8 +2522,7 @@ function escuelaCompleta(v){ return memoEscuela('c', String(v == null ? '' : v),
 function escuelaCompleta_(v){
   const t = clean(v); if (!t) return '';
   const nom = nombreConSigla(t); if (nom) return nom;
-  const k = norm(t), largo = Object.keys(SIGLAS_ESCUELAS).find(n => k.startsWith(norm(n) + ' '));
-  return largo || nombreDeSigla(t) || t;
+  return nombreLargo(norm(t)) || nombreDeSigla(t) || t;
 }
 // Texto para buscar: lo escrito, su sigla y su nombre completo (con UACH o USM, los dos nombres)
 function buscaEscuela(v){ return memoEscuela('b', String(v == null ? '' : v), buscaEscuela_); }
@@ -2516,7 +2530,7 @@ function buscaEscuela_(v){
   const t = clean(v); if (!t) return '';
   const sg = siglaEscuela(t), k = norm(sg);
   const nombres = Object.keys(SIGLAS_ESCUELAS).filter(n => SIGLAS_ESCUELAS[n].split(' / ').some(x => norm(x) === k));
-  return [t, sg, escuelaCompleta(t)].concat(nombres).join(' ');
+  return [t, sg, escuelaCompleta(t)].concat(nombres, ...nombres.map(otrosNombres)).join(' ');
 }
 // Clave de la escuela para juntar grupos: «UNACH» y «Universidad Autónoma de Chiapas» son el mismo grupo.
 // Es la misma clave que ya tenían tus grupos (se calcula con el nombre completo). El servidor hace lo mismo.
@@ -2905,16 +2919,13 @@ async function excelTomas(){
 /* ---- Imprimir (v18): abre directo el panel de impresión del celular o de la compu, sin descargar nada ----
    La lista se acomoda sola al tamaño de hoja que elijas ahí (Carta, Oficio, A4, Doble carta…): en una hoja más
    grande caben más tomas. Cada año empieza en hoja nueva y en cada hoja se repiten el título y los encabezados.
-   Sin las canceladas. «A. de ventas» y «Toga» salen solo si alguna toma los tiene. Para tener el PDF, en esa misma
+   Sin las canceladas. «A. de ventas» y «Toga» no salen en la hoja (se ven en la app). Para tener el PDF, en esa misma
    ventana elige «Guardar como PDF». */
 function htmlImpresionTomas(){
   const lista = tomas().filter(t => activa(t) && t.fecha);
-  const conVenta = lista.some(t => t.venta), conToga = lista.some(t => t.toga);
-  // [encabezado, ancho %, clase]. Con las columnas nuevas se achican jardín y carrera (la fecha cabe en un renglón)
-  const an = conToga && conVenta ? [5, 15, 16, 13, 23, 9, 6, 13] : conVenta ? [5, 15, 17, 14, 26, 9, 14] : conToga ? [5, 15, 19, 14, 31, 9, 7] : [6, 16, 21, 15, 32, 10];
+  // [encabezado, ancho %, clase]. «A. de ventas» y «Toga» solo se ven en la app, no en la hoja
+  const an = [6, 16, 21, 15, 32, 10];
   const cols = [['N°', 'c'], ['FECHA', 'nw'], ['JARDÍN', ''], ['ESCUELA', ''], ['CARRERA', ''], ['ALUMNOS', 'c']];
-  if (conToga) cols.push(['TOGA', 'c']);
-  if (conVenta) cols.push(['A. DE VENTAS', '']);
   cols.forEach((c, i) => c.splice(1, 0, an[i]));
   const total = cols.reduce((s, c) => s + c[1], 0);
   const cuenta = ts => { const al = ts.reduce((s, t) => s + (Number(t.alumnos) || 0), 0); return `${ts.length === 1 ? '1 toma' : ts.length + ' tomas'} · ${al === 1 ? '1 alumno' : al + ' alumnos'}`; };
@@ -2929,8 +2940,6 @@ function htmlImpresionTomas(){
       cuerpo += tm.map((t, i) => {
         const d = fechaDe(t.fecha);
         const vals = [t.n || '', `${DIAS_L[d.getDay()].toUpperCase()} ${d.getDate()}`, t.jardin, t.escuela, t.carrera, t.alumnos || ''];
-        if (conToga) vals.push(t.toga === 'SÍ' ? 'SÍ' : t.toga === 'NO' ? 'NO' : '');
-        if (conVenta) vals.push(t.venta || '');
         return `<tr class="${i % 2 ? 'icebra' : ''}">${vals.map((v, j) => `<td class="${cols[j][2]}${j === 0 ? ' inum' : ''}">${esc(v)}</td>`).join('')}</tr>`;
       }).join('');
     });
@@ -3660,12 +3669,28 @@ const verSrv = () => Math.max(Number(CFG.version) || 0, Number(S.info && S.info.
 // Registros que falta acomodar: los de antes (sin grupo) y, con el servidor 9, los que quedaron con el grupo
 // escrito de otra forma (por ejemplo "9noD", que ahora se entiende como 9D)
 function porAcomodar(){
-  const v9 = verSrv() >= 9;
-  return S.recs.filter(r => r.grupo && (!r.v.Grupo || (v9 && String(r.v['Grado y grupo'] || '').trim() !== r.grupo.grado)));
+  const v9 = verSrv() >= 9, otra = verSrv() >= 18 ? enOtraCarpeta() : null;
+  return S.recs.filter(r => r.grupo && (!r.v.Grupo || (v9 && String(r.v['Grado y grupo'] || '').trim() !== r.grupo.grado) || (otra && otra.has(r))));
+}
+// v18: registros de un grupo que quedaron en otra carpeta de Drive. Pasa cuando dos grupos resultan ser el mismo
+// (por ejemplo «Benemérita Universidad Autónoma de Chiapas» y «UNACH»). Al acomodar, el servidor los pasa a la carpeta del grupo.
+let otraCarpetaDe = null, otraCarpeta = null;
+function enOtraCarpeta(){
+  const gs = grupos(); if (otraCarpetaDe === gs) return otraCarpeta;
+  const mal = new Set();
+  gs.forEach(g => {
+    const cuenta = new Map();
+    g.recs.forEach(r => { const id = idDeUrl(r.carpetaGrupo); if (id) cuenta.set(id, (cuenta.get(id) || 0) + 1); });
+    if (cuenta.size < 2) return;
+    const buena = [...cuenta].sort((a, b) => b[1] - a[1])[0][0];
+    g.recs.forEach(r => { const id = idDeUrl(r.carpetaGrupo); if (id && id !== buena) mal.add(r); });
+  });
+  otraCarpetaDe = gs; otraCarpeta = mal;
+  return mal;
 }
 function sinCarpetaDeGrupo(){ return porAcomodar().length; }
 function puedeOrdenar(){ return !(S.via === 'pin' && verSrv() < 8); }
-function textoAcomodar(n){ return `${n === 1 ? 'Hay 1 registro' : `Hay ${n} registros`} por acomodar en su grupo (de antes, o con el grupo escrito de otra forma). Se les pone su grupo y sus archivos se pasan a la carpeta del grupo en Drive.`; }
+function textoAcomodar(n){ return `${n === 1 ? 'Hay 1 registro' : `Hay ${n} registros`} por acomodar en su grupo (de antes, con el grupo escrito de otra forma o en otra carpeta del mismo grupo). Se les pone su grupo y sus archivos se pasan a la carpeta del grupo en Drive.`; }
 function ordenarHTML(){
   const n = sinCarpetaDeGrupo();
   if (!n || !puedeOrdenar()) return '';
