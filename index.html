@@ -871,6 +871,22 @@ textarea[data-lista-nombre]{font-size:15px;line-height:1.5}
   #impTomas tr.imes b{color:#c71d1d;font-size:10.5pt;font-weight:800}
   #impTomas tr.imes span{float:right;color:#6e6866;font-size:8.5pt;margin-top:1.5pt}
 }
+/* v20: Foto estudio y Extras: N. de foto + Tamaño-Tipo, un renglón por foto, y botón para agregar otra */
+.ftcab,.ftfila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+.ftfilas.varias .ftcab,.ftfilas.varias .ftfila{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px}
+.ftcab{margin:2px 0 8px}
+.ftcab .flabel{margin:0}
+.ftfila{margin:0 0 10px}
+.ftfila .in{min-width:0}
+.ftquitar{width:34px;height:34px;border-radius:50%;border:0;background:var(--fill);color:var(--muted);display:grid;place-items:center;padding:0}
+.ftquitar:active{background:#ece6e4}
+.ftmas{display:flex;align-items:center;gap:9px;margin:2px auto 4px;border:1.5px dashed var(--accent);background:#fff;color:var(--accent);border-radius:999px;padding:7px 18px 7px 8px;font-weight:700;font-size:14.5px}
+.ftmas .ftmasi{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.ftmas:active{transform:scale(.97)}
+.f.err .ftfila .in:not(.mal){border-color:transparent;background:var(--fill)}
+.f.err .ftfila .in:not(.mal):focus{background:#fff;border-color:var(--accent)}
+.ftfila .in.mal{border-color:var(--bad);background:#fff}
+.modal .ftmas{--accent:#0d9488}
 </style>
 </head>
 <body>
@@ -910,6 +926,9 @@ const CAMPOS = {
   escuela:       {k:'Escuela', tipo:'lista', lista:'Escuelas', ph:'Escribe o elige tu escuela', guardar:true},
   carrera:       {k:'Carrera', tipo:'lista', lista:'Carreras', ph:'Escribe o elige tu carrera', guardar:true},
   numFoto:       {k:'Número de foto', tipo:'texto', im:'numeric', ph:'Ej. 0584', hint:'Si son varias, sepáralas con coma.'},
+  // v20: un renglón por foto con su número y su tamaño (Foto estudio y Extras). En la hoja: «Número de foto» y «Tamaño-Tipo»
+  fotosTam:      {k:'Número de foto', k2:'Tamaño-Tipo', tipo:'fotosTam', label:'N. de foto', label2:'Tamaño-Tipo', ph:'Ej. 0584', ph2:'Ej. 40X50',
+                  hint:'Escribe cada foto en su renglón con su tamaño. Si son varias, toca «Agregar otra foto».', emsg:'Escribe el número de foto y su tamaño en cada renglón.'},
   anotaciones:   {k:'Anotaciones', label:'Observaciones o anotaciones', tipo:'area', ph:'Ej. quitar aretes, retocar piel…'},
   fotos:         {k:'Fotos', tipo:'fotos', max:5, hint:'Puedes subir de 1 a 5 fotos.'},
   verTextos:     {tipo:'galeria', carpeta:'Textos predeterminados', texto:'Ver nuestros textos predeterminados', ajusteLink:'link de textos'},
@@ -925,6 +944,7 @@ const CAMPOS = {
 };
 const ALUMNO = [{c:'nombre', req:1}, {c:'grado', req:1}, {c:'telefono', req:1}, {c:'escuela', req:1}, {c:'carrera', req:1}];
 const FOTO = [{c:'numFoto', req:1}, {c:'anotaciones'}];
+const FOTO_TAM = [{c:'fotosTam', req:1}, {c:'anotaciones'}];   // v20: Foto estudio y Extras
 // hoja = nombre de la pestaña donde se guarda. Si agregas un trámite nuevo, el servidor crea su pestaña solo.
 const TRAMITES = [
   {id:'tramite', nombre:'Foto trámite', hoja:'Foto trámite', c:'#4f46e5', t:'#ecebfd', icono:'id', desc:'Número de foto y anotaciones',
@@ -936,12 +956,12 @@ const TRAMITES = [
       {c:'notaVarios', si:{tipoTexto:'Personalizado'}}, {c:'documento', req:1, si:{tipoTexto:'Personalizado'}}]}]},
   {id:'montaje', nombre:'Foto montaje', hoja:'Foto montaje', c:'#ea580c', t:'#fdeee4', icono:'layers', desc:'Sube hasta 5 fotos',
     pasos:[{titulo:'Tus datos', campos:ALUMNO}, {titulo:'Agregar fotos', campos:[{c:'fotos', req:1}]}]},
-  {id:'estudio', nombre:'Foto estudio', hoja:'Foto estudio', c:'#0d9488', t:'#e2f5f3', icono:'camera', desc:'Número de foto y anotaciones',
-    pasos:[{titulo:'Tus datos', campos:ALUMNO}, {titulo:'Foto estudio', campos:FOTO}]},
+  {id:'estudio', nombre:'Foto estudio', hoja:'Foto estudio', c:'#0d9488', t:'#e2f5f3', icono:'camera', desc:'Número de foto, tamaño y anotaciones',
+    pasos:[{titulo:'Tus datos', campos:ALUMNO}, {titulo:'Foto estudio', campos:FOTO_TAM}]},
   {id:'lona', nombre:'Foto lona', hoja:'Foto lona', c:'#0284c7', t:'#e3f2fb', icono:'lona', desc:'Número de foto y anotaciones',
     pasos:[{titulo:'Tus datos', campos:ALUMNO}, {titulo:'Foto lona', campos:FOTO}]},
-  {id:'extras', nombre:'Extras', hoja:'Extras', c:'#65a30d', t:'#eef6e2', icono:'sparkle', desc:'Número de foto y anotaciones',
-    pasos:[{titulo:'Tus datos', campos:ALUMNO}, {titulo:'Extras', campos:FOTO}]},
+  {id:'extras', nombre:'Extras', hoja:'Extras', c:'#65a30d', t:'#eef6e2', icono:'sparkle', desc:'Número de foto, tamaño y anotaciones',
+    pasos:[{titulo:'Tus datos', campos:ALUMNO}, {titulo:'Extras', campos:FOTO_TAM}]},
   {id:'externos', nombre:'Externos', hoja:'Externos', c:'#475569', t:'#eaeef3', icono:'user', desc:'Si no eres de un grupo: número de foto y anotaciones',
     pasos:[{titulo:'Tus datos', campos:[{c:'nombre', req:1}, {c:'telefono', req:1}, {c:'escuela'}, {c:'carrera'}, {c:'grado'}]}, {titulo:'Externos', campos:FOTO.concat([{c:'adjuntos'}])}]}
 ];
@@ -969,7 +989,7 @@ const ALIAS_ESCUELAS = {"Benemérita Universidad Autónoma de Chiapas":"Universi
 const APP = 'Pixel Arte Registros';
 const NOMBRE_HOJA = 'Registros Pixel Arte';
 const NOMBRE_CARPETA = 'Pixel Arte - Registros';
-const SERVIDOR_MINIMO = 3, SERVIDOR_RECOMENDADO = 19;
+const SERVIDOR_MINIMO = 3, SERVIDOR_RECOMENDADO = 20;
 const LOGO = 'data:image/png;base64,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';   // logo del negocio (va dentro de este archivo)
 const CLIENT_ID_FIJO = String((window.PIXEL_ARTE && window.PIXEL_ARTE.clientId) || '').trim();
 // Única cuenta de Google que puede abrir el panel (se puede cambiar en config.js con  correo: '...').
@@ -981,8 +1001,20 @@ const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets';
 const DRIVE = 'https://www.googleapis.com/drive/v3';
 const PUENTE = window.PixelArteRegistrosAndroid || null;
 const EN_APK = !!PUENTE;
-const SCRIPT = String((window.PIXEL_ARTE && window.PIXEL_ARTE.script) || '').trim();
-const SCRIPT_OK = /^https:\/\/script\.google\.com\/macros\/s\/[-\w]+\/exec$/.test(SCRIPT);
+// v20: link del servidor. Si config.js no alcanzó a cargar (internet lento o cortado justo en ese momento), la página
+// quedaba en «Vista previa» y el cliente no podía enviar su registro («falta pegar el link de tu servidor en config.js»).
+// Ahora se usa el último link que funcionó en este celular o, si es la primera vez, el de respaldo de aquí abajo.
+// config.js sigue mandando: si algún día cambias el link ahí, se usa el nuevo.
+const SCRIPT_RESPALDO = 'https://script.google.com/macros/s/AKfycbyL5nXaBKHDkhz_JOUIP7lHVnOa2DMqzhbwW1ybd2TIrt8lIAbaXgIYoKEejvWzGRq5kg/exec';
+const esLinkServidor = u => /^https:\/\/script\.google\.com\/macros\/s\/[-\w]+\/exec$/.test(String(u || ''));
+const SCRIPT_CONFIG = String((window.PIXEL_ARTE && window.PIXEL_ARTE.script) || '').trim();
+const SCRIPT = (() => {
+  if (esLinkServidor(SCRIPT_CONFIG)) { try { localStorage.setItem('pa.script', SCRIPT_CONFIG); } catch(e){} return SCRIPT_CONFIG; }
+  let guardado = ''; try { guardado = String(localStorage.getItem('pa.script') || '').trim(); } catch(e){}
+  return esLinkServidor(guardado) ? guardado : SCRIPT_RESPALDO;
+})();
+const SCRIPT_OK = esLinkServidor(SCRIPT);
+if (!esLinkServidor(SCRIPT_CONFIG)) console.warn('config.js no cargó: se usa el link guardado del servidor');
 const ESTADOS = ['Pendiente','Listo','Entregado'];
 const FIJAS = ['Folio','Fecha','Archivos','Estado','ID'];
 const ESPECIALES = ['Ajustes','Listas','Citas','Grupos','Tomas','Historial'];
@@ -1184,6 +1216,10 @@ function guardarBorrador(conArchivos){
   borradorT = setTimeout(guardarTextoBorrador, 300);
 }
 function borradorActivo(){ return S.modo === 'cliente' && S.vista === 'form' && !!S.tramite; }
+// Si el celular cambia de app justo al terminar de escribir, el borrador se guarda en ese momento (no espera los 300 ms)
+function guardarBorradorYa(){ if (borradorT) { clearTimeout(borradorT); borradorT = null; guardarTextoBorrador(); } }
+window.addEventListener('pagehide', guardarBorradorYa);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardarBorradorYa(); });
 function guardarTextoBorrador(){
   if (!borradorActivo()) return;
   const b = {dueno:DUENO_BORRADOR, t:Date.now(), tramite:S.tramite, paso:S.paso, val:S.val, reqId:S.reqId};
@@ -1197,9 +1233,10 @@ function guardarArchivosBorrador(){
 }
 function borrarBorrador(){ clearTimeout(borradorT); SS.del('borrador'); idbDel('borrador').catch(() => {}); idbDel('borradorArchivos').catch(() => {}); }
 async function recuperarBorrador(){
-  let b = null, a = null;
+  let b = null, a = null, rapido = null;
   try { b = await idbGet('borrador'); } catch(e){}
-  if (!b) { try { b = JSON.parse(SS.get('borrador') || 'null'); } catch(e){} }
+  try { rapido = JSON.parse(SS.get('borrador') || 'null'); } catch(e){}
+  if (rapido && (!b || (rapido.t || 0) > (b.t || 0))) b = rapido;   // el más reciente: al cerrar la página, esta copia se guarda al instante
   if (!b) return false;
   const viejo = Date.now() - (b.t || 0) > BORRADOR_HORAS * 3600000;
   if (viejo) { borrarBorrador(); return false; }
@@ -1717,6 +1754,7 @@ function opcionesLista(nombreLista){
 }
 function valorFinal(id){
   const d = CAMPOS[id], v = S.val[id];
+  if (d.tipo === 'fotosTam') return fotosLimpias(v).map(f => f.n).join(', ');
   if (d.tipo === 'lista') return d.lista === 'Escuelas' ? escuelaGuardar(v) : canonico(d.lista, v);
   if (d.tipo === 'fecha') return normFecha(v);
   if (d.tipo === 'hora') return normHora(v);
@@ -1756,8 +1794,103 @@ function campoHTML(u){
     return inner ? `<div class="campo ${vis}" data-campo="${u.c}">${inner}</div>` : '';
   }
   if (d.tipo === 'nota') return `<div class="campo ${vis}" data-campo="${u.c}"><div class="note">${esc(d.texto)}</div></div>`;
+  if (d.tipo === 'fotosTam') return envolver(`<div id="ft-form">${filasFotoHTML('form')}</div>`, false);
   return '';
 }
+
+/* ---------------- v20: Foto estudio y Extras: N. de foto + Tamaño-Tipo, un renglón por foto ----------------
+   En la hoja se guardan en sus columnas, en el mismo orden: «Número de foto» (0584, 0590) y «Tamaño-Tipo» (40X50, 8X10). */
+const FT_MAX = 20;
+// "40 x 50" → "40X50"; las comas no (separan las fotos en la hoja)
+function normTam(v){ return clean(v).toUpperCase().replace(/(\d)\s*[X×*]\s*(\d)/g, '$1X$2').replace(/\s*[,;]+\s*/g, ' ').trim(); }
+// "0584, 0590" → ["0584", "0590"]
+function partirNumeros(v){ return String(v == null ? '' : v).split(/\s*[,;]+\s*|\s+y\s+/i).map(clean).filter(Boolean); }
+// Las fotos ya limpias (sin renglones vacíos). Si en un renglón escribieron varios números, cada uno va con el mismo tamaño
+function fotosLimpias(arr){
+  const out = [];
+  (Array.isArray(arr) ? arr : []).forEach(f => {
+    if (!f) return;
+    const t = normTam(f.t), ns = partirNumeros(f.n);
+    if (!ns.length) { if (t) out.push({n:'', t}); return; }
+    ns.forEach(n => out.push({n, t}));
+  });
+  return out;
+}
+// Renglones de cada lugar: el formulario del cliente (form) o «Registrar sesión» de una cita (ses)
+function fotosDe(g){
+  if (g === 'ses') { if (!Array.isArray(S.sesFotos) || !S.sesFotos.length) S.sesFotos = [{n:'', t:''}]; return S.sesFotos; }
+  let a = S.val.fotosTam;
+  if (!Array.isArray(a) || !a.length) {
+    const antes = partirNumeros(S.val.numFoto);   // borrador de la versión anterior (un solo campo): se pasa a renglones
+    a = S.val.fotosTam = antes.length ? antes.map(n => ({n, t:''})) : [{n:'', t:''}];
+  }
+  return a;
+}
+// Lo que falta: [{i, k:'n'|'t'}]. Cada renglón con algo escrito necesita número y tamaño; sin ninguna foto se marca el primero
+function fotosMalas(arr, req){
+  const usadas = (Array.isArray(arr) ? arr : []).map((f, i) => ({i, n:clean(f && f.n), t:clean(f && f.t)})).filter(f => f.n || f.t);
+  if (!usadas.length) return req ? [{i:0, k:'n'}, {i:0, k:'t'}] : [];
+  const malos = [];
+  usadas.forEach(f => { if (!f.n) malos.push({i:f.i, k:'n'}); if (!f.t) malos.push({i:f.i, k:'t'}); });
+  return malos;
+}
+function filasFotoHTML(g){
+  const d = CAMPOS.fotosTam, a = fotosDe(g), varias = a.length > 1;
+  return `<div class="ftfilas${varias ? ' varias' : ''}">
+    <div class="ftcab" aria-hidden="true"><span class="flabel">${esc(d.label)}<span class="req">*</span></span><span class="flabel">${esc(d.label2)}<span class="req">*</span></span>${varias ? '<span></span>' : ''}</div>
+    ${a.map((f, i) => `<div class="ftfila">
+      <input class="in" data-ft="n" data-g="${g}" data-i="${i}" value="${esc(f.n || '')}" placeholder="${esc(d.ph)}" inputmode="numeric" autocomplete="off" enterkeyhint="next" aria-label="${esc(d.label)}${varias ? ' ' + (i + 1) : ''}">
+      <input class="in" data-ft="t" data-g="${g}" data-i="${i}" value="${esc(f.t || '')}" placeholder="${esc(d.ph2)}" autocapitalize="characters" autocomplete="off" enterkeyhint="done" aria-label="${esc(d.label2)}${varias ? ' ' + (i + 1) : ''}">
+      ${varias ? `<button class="ftquitar" data-act="ft-quitar" data-g="${g}" data-i="${i}" aria-label="Quitar la foto ${i + 1}">${ico('x', 18)}</button>` : ''}</div>`).join('')}
+  </div>
+  ${a.length < FT_MAX ? `<button class="ftmas" data-act="ft-mas" data-g="${g}"><span class="ftmasi">${ico('plus', 20)}</span>Agregar otra foto</button>` : ''}`;
+}
+function pintarFotos(g, enfocar){
+  const box = $('#ft-' + g); if (!box) return;
+  box.innerHTML = filasFotoHTML(g);
+  if (enfocar) { const i = $(`.in[data-ft="${enfocar.k}"][data-g="${g}"][data-i="${enfocar.i}"]`); if (i) i.focus(); }
+}
+function marcarFotosMalas(g, malos){
+  $$(`.in[data-ft][data-g="${g}"]`).forEach(x => x.classList.remove('mal'));
+  (malos || []).forEach(m => { const x = $(`.in[data-ft="${m.k}"][data-g="${g}"][data-i="${m.i}"]`); if (x) x.classList.add('mal'); });
+}
+// Al escribir (y al salir del campo, ya limpio: tamaño en mayúsculas; varios números en un renglón → un renglón cada uno)
+function cambioFoto(inp, final){
+  if (!inp.isConnected) return;   // un renglón que ya se redibujó (su «change» llega tarde): lo escrito ya se guardó al teclear
+  const g = inp.dataset.g, i = +inp.dataset.i, k = inp.dataset.ft, a = fotosDe(g);
+  if (!a[i]) return;
+  a[i][k] = inp.value;
+  inp.classList.remove('mal');
+  if (final && k === 't') { const v = normTam(inp.value); a[i].t = v; if (inp.value !== v) inp.value = v; }
+  if (final && k === 'n') {
+    const ns = partirNumeros(inp.value);
+    if (ns.length > 1) {
+      a.splice(i, 1, ...ns.map(n => ({n, t:a[i].t || ''})));
+      if (a.length > FT_MAX) a.length = FT_MAX;
+      pintarFotos(g);
+      toast(`Puse cada número en su renglón (${ns.length} fotos).`);
+    } else { const v = clean(inp.value); a[i].n = v; if (inp.value !== v) inp.value = v; }
+  }
+  if (g === 'form') {
+    const f = $('.campo[data-campo="fotosTam"]'); if (f && !$('.in.mal', f)) f.classList.remove('err');
+    guardarBorrador(false);
+  } else { const e = $('#sesErr'); if (e) e.textContent = ''; }
+}
+// Para ver un registro: «0584 · 40X50», una foto por renglón (solo si tiene Tamaño-Tipo)
+const partirLista = v => String(v == null ? '' : v).split(/\s*,\s*/).map(clean).filter(Boolean);
+function fotosConTamano(r){
+  const ns = partirLista(r.v['Número de foto']), ts = partirLista(r.v['Tamaño-Tipo']);
+  if (!ts.length) return '';
+  const out = []; for (let i = 0; i < Math.max(ns.length, ts.length); i++) out.push(`${ns[i] || '—'} · ${ts[i] || '—'}`);
+  return out.join('\n');
+}
+// Corto, para listas: «0584 (40X50), 0590 (8X10)»
+function fotoCorta(r){
+  const ns = partirLista(r.v['Número de foto']), ts = partirLista(r.v['Tamaño-Tipo']);
+  if (!ts.length) return r.v['Número de foto'] || r.v['Número de texto'] || '';
+  return ns.map((n, i) => ts[i] ? `${n} (${ts[i]})` : n).join(', ');
+}
+const usaTamano = t => !!t && t.pasos.some(p => p.campos.some(u => u.c === 'fotosTam'));
 function banner(){ const t = tramite(); return `<div class="banner"><span class="bt">${ico(t.icono, 24)}</span><span><small>Estás llenando</small><b>${esc(t.nombre)}</b></span><button data-act="cambiar">Cambiar</button></div>`; }
 function pasos(n){
   const t = tramite(), total = t.pasos.length + 1, lbl = n < t.pasos.length ? t.pasos[n].titulo : 'Revisa y envía';
@@ -1775,6 +1908,7 @@ function vForm(){
   t.pasos.forEach(p => p.campos.forEach(u => {
     if (!visible(u)) return; const d = CAMPOS[u.c]; if (!d) return;
     if (esCampoArchivo(d)) (S.files[u.c] || []).forEach(f => fotos.push({f, tipo:d.tipo === 'adjuntos' ? (esImgArchivo(f) ? 'fotos' : 'documento') : d.tipo}));
+    else if (d.tipo === 'fotosTam') { const fs = fotosLimpias(S.val[u.c]); if (fs.length) filas.push([`${d.label} · ${d.label2}`, fs.map(f => `${f.n} · ${f.t}`).join('\n')]); }
     else if (d.k) { const v = textoMostrar(u.c); if (v) filas.push([d.k, v]); }
   }));
   const imgs = fotos.filter(x => x.tipo === 'fotos'), docs = fotos.filter(x => x.tipo === 'documento');
@@ -1849,7 +1983,8 @@ function malosDe(campos){
   campos.forEach(u => {
     if (!visible(u)) return; const d = CAMPOS[u.c]; if (!d || !d.k) return;
     const v = valorFinal(u.c);
-    if (d.tipo === 'telefono') { if ((u.req && v.length !== 10) || (!u.req && v && v.length !== 10)) malos.push(u.c); }
+    if (d.tipo === 'fotosTam') { if (fotosMalas(S.val[u.c], u.req).length) malos.push(u.c); }
+    else if (d.tipo === 'telefono') { if ((u.req && v.length !== 10) || (!u.req && v && v.length !== 10)) malos.push(u.c); }
     else if (esCampoArchivo(d)) { if (u.req && !(S.files[u.c] || []).length) malos.push(u.c); }
     else if (u.req && !v) malos.push(u.c);
   });
@@ -1859,9 +1994,10 @@ function validarPaso(){ return marcarMalos(faltantes(S.paso)); }
 function marcarMalos(malos){
   $$('.f.err').forEach(e => e.classList.remove('err'));
   malos.forEach(c => { const el = $(`.campo[data-campo="${c}"]`); if (el) el.classList.add('err'); });
+  if (malos.includes('fotosTam')) marcarFotosMalas('form', fotosMalas(S.val.fotosTam, true));   // v20: solo lo que falta, en rojo
   if (malos.length) {
     const el = $(`.campo[data-campo="${malos[0]}"]`);
-    if (el) { el.scrollIntoView({behavior:'smooth', block:'center'}); const d = CAMPOS[malos[0]], inp = $('input:not([type=radio]):not([type=file]),select,textarea', el); if (inp) setTimeout(() => inp.focus({preventScroll:true}), 250); }
+    if (el) { el.scrollIntoView({behavior:'smooth', block:'center'}); const d = CAMPOS[malos[0]], inp = $('.in.mal', el) || $('input:not([type=radio]):not([type=file]),select,textarea', el); if (inp) setTimeout(() => inp.focus({preventScroll:true}), 250); }
     toast('Revisa los campos marcados en rojo.');
   }
   return !malos.length;
@@ -1897,6 +2033,10 @@ async function enviar(){
           }
           archivos.push(f.url);
         }
+      } else if (d.tipo === 'fotosTam') {
+        // v20: cada dato en su columna de la hoja, en el mismo orden («0584, 0590» y «40X50, 8X10»)
+        const fs = fotosLimpias(S.val[u.c]);
+        campos.push({k:d.k, v:fs.map(f => f.n).join(', ')}, {k:d.k2, v:fs.map(f => f.t).join(', ')});
       } else if (d.k) campos.push({k:d.k, v:valorFinal(u.c)});
     }
     setProgreso('Guardando…');
@@ -2589,7 +2729,10 @@ function avisoTomasHTML(){
   const dias = new Map(); ev.forEach(e => { if (!dias.has(e.fecha)) dias.set(e.fecha, []); dias.get(e.fecha).push(e); });
   return `<button class="tomaaviso" data-act="ver-eventos">${ico('camera', 22)}<span class="tx">${[...dias].map(([f, es]) => `<span><b>${esc(cuandoRel(f))}:</b> ${es.map(e => esc(textoEvento(e))).join(' · ')}</span>`).join('')}</span>${ico('next', 18)}</button>`;
 }
+// v20: con la app nueva, el aviso del día de la toma llega a las 4 de la mañana (la app dice la hora); con la anterior, a las 7
+function horaTomaHoy(){ try { return PUENTE && PUENTE.horaTomaHoy ? (Number(PUENTE.horaTomaHoy()) || 0) : 0; } catch(e){ return 0; } }
 function textoAvisosTomas(){
+  if (horaTomaHoy()) return `En este celular te avisamos de cada toma, noche de gala, entrega de papeles y quema 3, 2 y 1 día antes (a las 9 de la mañana) y el mismo día: la toma a las ${horaTomaHoy()} de la mañana y lo demás a las 7, aunque la app esté cerrada.`;
   if (avisosApk19()) return 'En este celular te avisamos 3, 2 y 1 día antes (a las 9 de la mañana) y el mismo día (a las 7) de cada toma, noche de gala, entrega de papeles y quema, aunque la app esté cerrada.';
   if (PUENTE && PUENTE.soportaEventos) return 'En este celular te avisamos 3, 2 y 1 día antes de cada toma, noche de gala, entrega de papeles y quema (a las 9 de la mañana), aunque la app esté cerrada.';
   if (EN_APK) return 'Para recibir los avisos 3, 2 y 1 día antes en este celular, actualiza la app (Ajustes → Versión de la app).';
@@ -2600,31 +2743,42 @@ function avisoServidorTomas(){
 }
 
 /* ---- Pantalla: lista por mes y próximos eventos ---- */
+// v20: las tomas que ya pasaron se ven aparte, en «Pasadas» (en «Tomas» quedan las de hoy en adelante y las que no tienen fecha)
+const tomaPasada = (t, hoy) => !!t.fecha && t.fecha < (hoy || hoyISO());
 function vTomas(){
-  const f = S.tomasF || 'tomas', l = tomas(), act = l.filter(activa), prox = proximaToma();
+  const hoy = hoyISO(), l = tomas(), prox = proximaToma();
+  const vienen = l.filter(t => !tomaPasada(t, hoy)), pasadas = l.filter(t => tomaPasada(t, hoy)).reverse();   // pasadas: la más reciente primero
+  const f = ['tomas', 'eventos', 'pasadas'].includes(S.tomasF) ? S.tomasF : 'tomas';
+  const act = vienen.filter(activa), deHoy = act.filter(t => t.fecha === hoy).length, nEv = eventosTomas(hoy, null).length;
+  const cuenta = {tomas:act.length, eventos:nEv, pasadas:pasadas.filter(activa).length};
   return `<section class="phero">
       <div class="hbar"><span class="logo"><img src="${LOGO}" alt="" width="46" height="46"></span><h1>Tomas</h1><div class="sp"></div><button class="hb2" data-act="nueva-toma">${ico('plus', 20)}Nueva</button></div>
-      <div class="tresumen"><span><b>${act.length}</b> ${act.length === 1 ? 'toma activa' : 'tomas activas'}</span><span>${prox ? `Próxima: <b>${esc(fechaCortaToma(prox.fecha))}</b>` : 'Sin tomas próximas'}</span></div>
+      <div class="tresumen"><span><b>${act.length}</b> ${act.length === 1 ? 'toma próxima' : 'tomas próximas'}</span><span>${deHoy ? `Hoy: <b>${deHoy === 1 ? '1 toma' : deHoy + ' tomas'}</b>` : (prox ? `Próxima: <b>${esc(fechaCortaToma(prox.fecha))}</b>` : 'Sin tomas próximas')}</span></div>
     </section>
     <div class="sheet">
       ${S.error ? `<div class="errbar">${esc(S.error)}</div>` : ''}${avisoServidorTomas()}${avisosFaltaHTML()}
       <div id="tomasAviso2">${avisoTomasHTML()}</div>
-      <div class="seg">${[['tomas', 'Tomas'], ['eventos', 'Próximos eventos']].map(([k, t]) => `<button class="${f === k ? 'on' : ''}" data-act="tomas-f" data-v="${k}">${t}</button>`).join('')}</div>
+      <div class="seg">${[['tomas', 'Tomas'], ['eventos', 'Eventos'], ['pasadas', 'Pasadas']].map(([k, t]) => `<button class="${f === k ? 'on' : ''}" data-act="tomas-f" data-v="${k}">${t} <em>${cuenta[k]}</em></button>`).join('')}</div>
       <div class="tbar"><button class="tool sm" data-act="tomas-imprimir">${ico('print', 18)}Imprimir</button><button class="tool sm" data-act="tomas-excel">${ico('sheet', 18)}Excel</button></div>
       <p class="campana">${ico('bell', 18)}<span>${esc(textoAvisosTomas())}</span></p>
-      ${f === 'eventos' ? eventosHTML() : listaTomasHTML(l, prox)}
+      ${f === 'eventos' ? eventosHTML() : (f === 'pasadas' ? listaTomasHTML(pasadas, null, 'pasadas') : listaTomasHTML(vienen, prox, 'tomas'))}
     </div>`;
 }
-function vacioTomas(t, p){ return `<div class="vacio"><div class="vi">${ico('camera', 34)}</div><b>${esc(t)}</b>${p ? `<p>${esc(p)}</p><button class="btn pill" data-act="nueva-toma">Nueva toma</button>` : ''}</div>`; }
-function listaTomasHTML(l, prox){
-  if (!l.length) return vacioTomas('Todavía no hay tomas', 'Toca Nueva para agregar la primera.');
-  const meses = new Map();
+function vacioTomas(t, p, conBoton){ return `<div class="vacio"><div class="vi">${ico('camera', 34)}</div><b>${esc(t)}</b>${p ? `<p>${esc(p)}</p>` : ''}${p && conBoton !== false ? '<button class="btn pill" data-act="nueva-toma">Nueva toma</button>' : ''}</div>`; }
+function listaTomasHTML(l, prox, cual){
+  if (!l.length) {
+    if (cual === 'pasadas') return vacioTomas('No hay tomas pasadas', 'Aquí aparecen las tomas cuando ya pasó su fecha.', false);
+    if (tomas().length) return vacioTomas('No hay tomas próximas', 'Las que ya pasaron están en «Pasadas».');
+    return vacioTomas('Todavía no hay tomas', 'Toca Nueva para agregar la primera.');
+  }
+  const hoy = hoyISO(), meses = new Map();
   l.forEach(t => { const k = (t.fecha || '').slice(0, 7); if (!meses.has(k)) meses.set(k, []); meses.get(k).push(t); });
   let h = '';
   meses.forEach((ts, k) => {
     const act = ts.filter(activa), al = act.reduce((s, t) => s + (Number(t.alumnos) || 0), 0);
     h += `<div class="tmes"><b>${esc(nombreMes(k))}</b><span>${act.length === 1 ? '1 toma' : act.length + ' tomas'} · ${al === 1 ? '1 alumno' : al + ' alumnos'}</span></div>`;
-    h += ts.map(t => tomaHTML(t, prox && prox.id === t.id)).join('');
+    // v20: las de hoy dicen «Hoy» (antes «Próxima»); si hoy no hay, la siguiente dice «Próxima»
+    h += ts.map(t => tomaHTML(t, cual === 'pasadas' || !activa(t) ? '' : (t.fecha === hoy ? 'Hoy' : (prox && prox.id === t.id ? 'Próxima' : '')))).join('');
   });
   return `<div class="tomas">${h}</div>`;
 }
@@ -2638,11 +2792,11 @@ function resumenFechas(t){
   if (falta) partes.push(falta === 1 ? '1 pendiente' : `${falta} pendientes`);
   return partes.join(' · ');
 }
-function tomaHTML(t, prox){
-  const id = esc(t.id);
-  return `<div class="toma${activa(t) ? '' : ' cancelada'}${prox ? ' prox' : ''}" data-id="${id}">
+function tomaHTML(t, marca){
+  const id = esc(t.id);   // marca: 'Hoy', 'Próxima' o nada
+  return `<div class="toma${activa(t) ? '' : ' cancelada'}${marca ? ' prox' : ''}" data-id="${id}">
     <button class="tmain" data-act="menu-toma" data-id="${id}" aria-haspopup="dialog"><span class="tnum">${t.n || '—'}</span>
-      <span class="tx"><span class="tfecha">${esc(diaToma(t.fecha))}${prox ? '<span class="tpill prox">Próxima</span>' : ''}${pillEstado(t.estado)}${t.alumnos ? `<span class="tal">${esc(alumnosTxt(t.alumnos))}</span>` : ''}</span>
+      <span class="tx"><span class="tfecha">${esc(diaToma(t.fecha))}${marca ? `<span class="tpill prox">${esc(marca)}</span>` : ''}${pillEstado(t.estado)}${t.alumnos ? `<span class="tal">${esc(alumnosTxt(t.alumnos))}</span>` : ''}</span>
         <b>${esc(quien(t) || 'SIN ESCUELA')}</b>
         <small>${esc([t.jardin, resumenFechas(t)].filter(Boolean).join(' · '))}</small></span>
       <span class="tmasic">${ico('mas', 20)}</span></button>
@@ -2992,7 +3146,7 @@ function filtrados(){
 function vLista(){
   const pend = S.recs.filter(r => r.estado === 'Pendiente').length, n = S.recs.length;
   const avisoPin = S.via === 'pin' && S.pin === '1234' ? `<div class="warnbar">Tu PIN sigue siendo <b>1234</b>. Cámbialo en Ajustes.</div>` : '';
-  const avisoSrv = S.via === 'pin' && S.info.version && S.info.version < SERVIDOR_RECOMENDADO ? `<div class="warnbar">Hay un <b>Code.gs</b> nuevo (versión ${SERVIDOR_RECOMENDADO}): ${S.info.version < 5 ? 'ver fotos aquí, descargar en calidad original, borrar archivos por completo y ' : ''}${S.info.version < 6 ? 'fotos y textos que cargan mucho más rápido, ' : ''}${S.info.version < 7 ? 'citas de foto estudio con recordatorios, ' : ''}${S.info.version < 9 ? 'grupos por escuela, carrera y grupo con su carpeta en Drive, ' : ''}${S.info.version < 10 ? 'nombre propio para cada grupo, ' : ''}${S.info.version < 11 ? 'tipo de sesión en las citas, ' : ''}${S.info.version < 13 ? 'la pestaña «Grupos» de la hoja con todos tus grupos, ' : ''}${S.info.version < 14 ? 'el calendario de tomas con sus avisos, ' : ''}${S.info.version < 16 ? 'eliminar grupos con su carpeta de Drive, ' : ''}${S.info.version < 17 ? 'historial de cambios y avisos al equipo, ' : ''}${S.info.version < 18 ? 'guardar «A. de ventas» y «Toga» en las tomas y la escuela con su sigla en registros, citas y grupos, ' : ''}avisos al momento aunque la app esté cerrada. Pégalo una vez en Apps Script (ver LEEME). Todo lo demás sigue funcionando.</div>` : '';
+  const avisoSrv = S.via === 'pin' && S.info.version && S.info.version < SERVIDOR_RECOMENDADO ? `<div class="warnbar">Hay un <b>Code.gs</b> nuevo (versión ${SERVIDOR_RECOMENDADO}): ${S.info.version < 5 ? 'ver fotos aquí, descargar en calidad original, borrar archivos por completo y ' : ''}${S.info.version < 6 ? 'fotos y textos que cargan mucho más rápido, ' : ''}${S.info.version < 7 ? 'citas de foto estudio con recordatorios, ' : ''}${S.info.version < 9 ? 'grupos por escuela, carrera y grupo con su carpeta en Drive, ' : ''}${S.info.version < 10 ? 'nombre propio para cada grupo, ' : ''}${S.info.version < 11 ? 'tipo de sesión en las citas, ' : ''}${S.info.version < 13 ? 'la pestaña «Grupos» de la hoja con todos tus grupos, ' : ''}${S.info.version < 14 ? 'el calendario de tomas con sus avisos, ' : ''}${S.info.version < 16 ? 'eliminar grupos con su carpeta de Drive, ' : ''}${S.info.version < 17 ? 'historial de cambios y avisos al equipo, ' : ''}${S.info.version < 18 ? 'guardar «A. de ventas» y «Toga» en las tomas y la escuela con su sigla en registros, citas y grupos, ' : ''}${S.info.version < 19 ? 'avisos al momento aunque la app esté cerrada, ' : ''}la columna «Tamaño-Tipo» junto a «Número de foto» en Foto estudio y Extras. Pégalo una vez en Apps Script (ver LEEME). Todo lo demás sigue funcionando.</div>` : '';
   return `<section class="phero">
       <div class="hbar"><span class="logo"><img src="${LOGO}" alt="" width="46" height="46"></span><div class="brand"><b>${esc(negocio())}</b><small>Panel de registros</small></div><div class="sp"></div>
         <button class="hb" data-act="qr" aria-label="Mi QR para clientes" title="Mi QR para clientes">${ico('qr', 22)}</button>
@@ -3065,7 +3219,14 @@ function vDetalle(){
   const t = estilo(r.hoja), tel = String(r.v['Teléfono'] || '').replace(/\D/g, '');
   const k = Math.max(0, ESTADOS.indexOf(r.estado)), sig = ESTADOS[k + 1];
   const g = r.grupo ? grupoPorClave(r.grupo.clave) : null;
-  const campos = r.head.filter(h => h !== 'Nombre completo').map(h => [h, valorVer(r, h)]).filter(x => x[1]);
+  let campos = r.head.filter(h => h !== 'Nombre completo').map(h => [h, valorVer(r, h)]).filter(x => x[1]);
+  // v20: «Número de foto» y «Tamaño-Tipo» juntos, una foto por renglón (0584 · 40X50)
+  const ft = fotosConTamano(r);
+  if (ft) {
+    const i = campos.findIndex(x => x[0] === 'Número de foto' || x[0] === 'Tamaño-Tipo');
+    campos = campos.filter(x => x[0] !== 'Número de foto' && x[0] !== 'Tamaño-Tipo');
+    campos.splice(Math.max(0, i), 0, [`${CAMPOS.fotosTam.label} · ${CAMPOS.fotosTam.label2}`, ft]);
+  }
   const notas = campos.filter(x => esNotaCampo(x[0])), datos = campos.filter(x => !esNotaCampo(x[0]));
   return `<section class="phero">
       <div class="hbar"><button class="hb noprint" data-act="atras" aria-label="Volver a ${S.desde === 'grupo' ? 'su grupo' : (S.desde === 'citas' ? 'Citas' : 'Registros')}" title="Volver">${ico('back', 22)}</button>
@@ -3477,7 +3638,7 @@ function miembrosFiltrados(g){
 function miembrosHTML(g){
   const recs = miembrosFiltrados(g);
   if (!recs.length) return `<div class="empty">${S.gq ? 'Nadie de este grupo coincide con la búsqueda.' : 'No hay alumnos con ese estado.'}</div>`;
-  return recs.map(r => { const t = estilo(r.hoja); const foto = r.v['Número de foto'] || r.v['Número de texto'] || '';
+  return recs.map(r => { const t = estilo(r.hoja); const foto = fotoCorta(r);
     return `<button class="row" data-act="abrir-de-grupo" data-i="${r.idx}" style="--c:${t.c};--t:${t.t}">${avatar(r.nombre)}
       <span class="rm2"><b>${esc(r.nombre)}</b><span class="meta"><i class="dot"></i><small>${esc(t.nombre)}${foto ? ' · Foto ' + esc(foto) : ''} · #${esc(r.folio)}</small></span></span><span class="rr"><span class="pill e-${r.estado.toLowerCase()}">${esc(r.estado)}</span></span></button>`; }).join('');
 }
@@ -3645,7 +3806,7 @@ async function eliminarGrupo(k){
 }
 function textoListaGrupo(g){
   const recs = g.recs.slice().sort((a, b) => norm(a.nombre).localeCompare(norm(b.nombre)));
-  return [g.alias ? `${g.alias} (${g.nombre})` : g.nombre, ''].concat(recs.map((r, i) => `${i + 1}. ${r.nombre} — ${estilo(r.hoja).nombre}${r.v['Número de foto'] ? ', foto ' + r.v['Número de foto'] : ''} (#${r.folio}, ${r.estado})`)).join('\n');
+  return [g.alias ? `${g.alias} (${g.nombre})` : g.nombre, ''].concat(recs.map((r, i) => `${i + 1}. ${r.nombre} — ${estilo(r.hoja).nombre}${r.v['Número de foto'] ? ', foto ' + fotoCorta(r) : ''} (#${r.folio}, ${r.estado})`)).join('\n');
 }
 async function copiarLista(){
   const g = grupoPorClave(S.grupoSel); if (!g) return;
@@ -4016,23 +4177,37 @@ function menuCita(id){
     <div class="menu lista">${f.join('')}</div>`, 'hoja');
 }
 const citaPorId = id => S.citas.find(x => x.id === id);
+// Trámite (pestaña) donde se guarda la sesión de una cita: el tipo de la cita (Foto estudio si no tiene)
+const tramiteDeCita = c => TRAMITES.find(x => x.hoja === tipoDe(c)) || TRAMITES.find(x => x.id === 'estudio');
 function registrarSesion(c){
+  const conTam = usaTamano(tramiteDeCita(c));   // v20: Foto estudio y Extras: N. de foto + Tamaño-Tipo por renglón
+  S.sesFotos = [{n:'', t:''}];
   modal(`<h3>Registrar sesión</h3><p><b>${esc(c.nombre)}</b> · ${esc(tipoDe(c))} · ${esc(diaCita(c.fecha))}, ${esc(horaBonita(c.hora))}</p>
-    <div class="f"><label for="sesFoto">Número de foto<span class="req">*</span></label><div class="hint">Si son varias, sepáralas con coma.</div><input class="in" id="sesFoto" inputmode="numeric" placeholder="Ej. 0584" autocomplete="off"></div>
+    ${conTam ? `<div class="f"><div class="hint">${esc(CAMPOS.fotosTam.hint)}</div><div id="ft-ses">${filasFotoHTML('ses')}</div></div>`
+      : `<div class="f"><label for="sesFoto">Número de foto<span class="req">*</span></label><div class="hint">Si son varias, sepáralas con coma.</div><input class="in" id="sesFoto" inputmode="numeric" placeholder="Ej. 0584" autocomplete="off"></div>`}
     <div class="f"><label for="sesObs">Observaciones o anotaciones</label><textarea class="in" id="sesObs" placeholder="Ej. quitar aretes, retocar piel…"></textarea></div>
     <div class="errmini" id="sesErr"></div>
     <div class="actions"><button class="btn ghost" data-act="cerrar-modal">Cancelar</button><button class="btn primary" data-act="guardar-sesion" data-id="${esc(c.id)}" style="flex:1">Guardar</button></div>`);
-  setTimeout(() => { const i = $('#sesFoto'); if (i) i.focus(); }, 80);
+  setTimeout(() => { const i = $('#sesFoto') || $('.in[data-ft="n"][data-g="ses"]'); if (i) i.focus(); }, 80);
 }
 async function guardarSesion(id){
   const c = citaPorId(id); if (!c) { closeModal(); return; }
-  const num = clean(($('#sesFoto') || {}).value), obs = String(($('#sesObs') || {}).value || '').trim(), b = $('[data-act="guardar-sesion"]');
-  if (!num) { $('#sesErr').textContent = 'Escribe el número de foto.'; return; }
+  const t = tramiteDeCita(c), conTam = usaTamano(t);
+  const obs = String(($('#sesObs') || {}).value || '').trim(), b = $('[data-act="guardar-sesion"]');
+  let num = '', tam = '';
+  if (conTam) {
+    const malos = fotosMalas(S.sesFotos, true);
+    if (malos.length) { marcarFotosMalas('ses', malos); $('#sesErr').textContent = CAMPOS.fotosTam.emsg; const x = $('.in.mal[data-g="ses"]'); if (x) x.focus(); return; }
+    const fs = fotosLimpias(S.sesFotos); num = fs.map(f => f.n).join(', '); tam = fs.map(f => f.t).join(', ');
+  } else {
+    num = clean(($('#sesFoto') || {}).value);
+    if (!num) { $('#sesErr').textContent = 'Escribe el número de foto.'; return; }
+  }
   if (!SCRIPT_OK) { $('#sesErr').textContent = 'Falta el link del servidor en config.js.'; return; }
   b.disabled = true; b.innerHTML = '<span class="spin"></span>Guardando…'; S.bloqueado = true;
   try {
-    const t = TRAMITES.find(x => x.hoja === tipoDe(c)) || TRAMITES.find(x => x.id === 'estudio');
-    const campos = [['Nombre completo', c.nombre], ['Grado y grupo', c.grado], ['Teléfono', c.telefono], ['Escuela', escuelaGuardar(c.escuela)], ['Carrera', c.carrera], ['Número de foto', num], ['Anotaciones', obs]]
+    const campos = [['Nombre completo', c.nombre], ['Grado y grupo', c.grado], ['Teléfono', c.telefono], ['Escuela', escuelaGuardar(c.escuela)], ['Carrera', c.carrera], ['Número de foto', num]]
+      .concat(conTam ? [['Tamaño-Tipo', tam]] : []).concat([['Anotaciones', obs]])
       .map(([k, v]) => ({k, v}));
     if (!S.sesionReq || S.sesionReq.id !== id) S.sesionReq = {id, req:uid()};   // si se reintenta, no se duplica
     const res = await srvPost('enviar', {id:S.sesionReq.req, tramite:t.hoja, campos, archivos:[], cita:c.id});
@@ -5047,7 +5222,7 @@ function avisosAjustesInner(){
     h += filaAviso(okP, 'Avisos al momento', txtP, '');
     if (/samsung/i.test(e.marca || '') && restr) h += `<div class="hint" style="margin:0 0 10px">En Samsung, revisa también: Ajustes del celular → Batería → Límites de uso en segundo plano → que Pixel Arte <b>no</b> esté en «Aplicaciones en suspensión» ni «en suspensión profunda».</div>`;
     h += `<div class="avbtns"><button class="btn ghost" data-act="avisos-probar-recordatorio">${ico('bell', 18)}Probar recordatorio</button>${okP ? `<button class="btn ghost" data-act="avisos-probar-push">${ico('bell', 18)}Probar aviso al momento</button>` : ''}</div>`;
-    h += `<div class="hint" style="margin:0 0 14px">Recordatorios: <b>tomas</b> 3, 2 y 1 día antes (9:00) y el mismo día (7:00); <b>citas</b> 1 semana y 1 día antes, la mañana del mismo día (8:00) y 30 minutos antes. Llegan aunque la app esté cerrada, sin internet.</div>`;
+    h += `<div class="hint" style="margin:0 0 14px">Recordatorios: <b>tomas</b> 3, 2 y 1 día antes (9:00) y el mismo día (${horaTomaHoy() ? `la toma a las ${horaTomaHoy()}:00; gala, papeles y quema a las 7:00` : '7:00'}); <b>citas</b> 1 semana y 1 día antes, la mañana del mismo día (8:00) y 30 minutos antes. Llegan aunque la app esté cerrada, sin internet.</div>`;
   } else if (EN_APK) {
     h += `<div class="hint" style="margin:0 0 14px">Para revisar que tus avisos lleguen siempre y recibir los avisos al momento, actualiza la app (Ajustes → Versión de la app).</div>`;
   }
@@ -5253,6 +5428,8 @@ document.addEventListener('click', async e => {
     case 'terminar': terminar(); break;
     case 'borrar-datos': S.val = {}; S.keep = false; render(); break;
     case 'elegir-archivo': { const inp = $('#in-' + el.dataset.c); if (inp) inp.click(); break; }
+    case 'ft-mas': { const g = el.dataset.g, a = fotosDe(g); if (a.length >= FT_MAX) break; a.push({n:'', t:''}); pintarFotos(g, {k:'n', i:a.length - 1}); if (g === 'form') guardarBorrador(false); break; }
+    case 'ft-quitar': { const g = el.dataset.g, a = fotosDe(g), i = +el.dataset.i; if (a.length > 1 && a[i]) a.splice(i, 1); pintarFotos(g); if (g === 'form') guardarBorrador(false); break; }
     case 'quitar-archivo': { const lst = S.files[el.dataset.c] || []; soltarArchivos(lst.splice(+el.dataset.i, 1)); pintarArchivos(el.dataset.c); guardarBorrador(true); break; }
     case 'galeria': verGaleria(); break;
     case 'rescate': $('#modal-root').classList.remove('on'); S.sending = false; S.entrando = false; if (S.modo === 'admin' && S.via) ir('admin', 'lista'); else terminar(); break;
@@ -5433,6 +5610,7 @@ document.addEventListener('input', e => {
   if (t.id === 'qg') { S.qg = t.value; const q = norm(t.value), gs = grupos().filter(g => !q || g.busca.includes(q)), l = $('#glista'), c = $('#gcnt'); if (l) l.innerHTML = gruposHTML(gs); if (c) c.textContent = cuentaGrupos(gs); return; }
   if (t.id === 'qm') { S.gq = t.value; const g = grupoPorClave(S.grupoSel), l = $('#gmiembros'); if (g && l) l.innerHTML = miembrosHTML(g); return; }
   if (t.dataset && t.dataset.tv) { cambioToma(t.dataset.tv, t); return; }
+  if (t.dataset && t.dataset.ft) { cambioFoto(t, false); return; }
   if (t.id === 'ragFecha') { const f = normFecha(t.value), x = $('#ragTxt'); if (x) { x.textContent = f ? mayus1(fechaCortaToma(f)) : 'Elige la fecha nueva'; x.classList.toggle('sinelegir', !f); } const er = $('#ragErr'); if (er) er.textContent = ''; return; }
   if (t.id === 'fexFecha') { const f = normFecha(t.value), x = $('#fexTxt'); if (x) { x.textContent = f ? mayus1(fechaCortaToma(f)) : 'Elige la fecha'; x.classList.toggle('sinelegir', !f); } const er = $('#fexErr'); if (er) er.textContent = ''; return; }
   if (t.id === 'citaTel' || t.id === 'pinCita' || t.id === 'sesFoto') { const v = t.id === 'sesFoto' ? t.value : t.value.replace(/\D/g, '').slice(0, t.id === 'pinCita' ? 8 : 10); if (v !== t.value) t.value = v; if (t.id === 'citaTel') S.citaTel = v; return; }
@@ -5450,6 +5628,7 @@ document.addEventListener('change', e => {
   if (t.id === 'aAvisosReg') { LS.set('avisosRegistros', t.checked ? '1' : '0'); programarAvisosAPK(); return; }
   if (t.id === 'llaveFile') { subirLlavePush(t.files && t.files[0]); return; }
   if (t.dataset && t.dataset.tv) { cambioToma(t.dataset.tv, t); return; }
+  if (t.dataset && t.dataset.ft) { cambioFoto(t, true); return; }
   if (t.id === 'ragFecha') { const f = normFecha(t.value), x = $('#ragTxt'); if (x) { x.textContent = f ? mayus1(fechaCortaToma(f)) : 'Elige la fecha nueva'; x.classList.toggle('sinelegir', !f); } return; }
   if (t.id === 'fexFecha') { const f = normFecha(t.value), x = $('#fexTxt'); if (x) { x.textContent = f ? mayus1(fechaCortaToma(f)) : 'Elige la fecha'; x.classList.toggle('sinelegir', !f); } const er = $('#fexErr'); if (er) er.textContent = ''; return; }
   if (t.dataset && t.dataset.subir) { agregarArchivos(t.dataset.subir, t.files); t.value = ''; return; }
@@ -5467,6 +5646,12 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
+  if (e.target.dataset && e.target.dataset.ft) {
+    e.preventDefault();
+    const x = e.target, sig = x.dataset.ft === 'n' ? $(`.in[data-ft="t"][data-g="${x.dataset.g}"][data-i="${x.dataset.i}"]`) : null;
+    if (sig) sig.focus(); else x.blur();
+    return;
+  }
   if (e.target.id === 'pin') entrarPin(e.target.value);
   else if (e.target.id === 'pinCita') revisarPinCita();
   else if (e.target.id === 'citaTel') { e.preventDefault(); buscarCita(); }
